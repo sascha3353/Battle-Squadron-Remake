@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/garage.gd" id="1_garage"]
+
+[node name="Garage" type="Area2D"]
+collision_layer = 4
+collision_mask = 3
+z_index = 3
+script = ExtResource("1_garage")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+centered = false
+scale = Vector2(1.0, 1.0)
+
+[node name="LowerZone" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="LowerHitbox" type="CollisionShape2D" parent="LowerZone"]
+
+[node name="UpperZone" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+
+[node name="UpperHitbox" type="CollisionShape2D" parent="UpperZone"]

@@ -1,0 +1,192 @@
+extends "res://scripts/enemy_base.gd"
+
+const HITS_TO_KILL := 5
+const FIRE_INTERVAL := 2.0
+
+const TRACKER_TEX_1 := preload("res://sprites/tracker/tracker1.png")
+const TRACKER_TEX_2 := preload("res://sprites/tracker/tracker2.png")
+const CLIP_SHADER := preload("res://shaders/tracker_clip.gdshader")
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+
+var _sprite_height: float = 0.0
+var _sprite_width: float = 0.0
+var _fire_timer: float = 0.0
+var _has_entered_screen: bool = false
+var _destroyed: bool = false
+
+var _alt_texture_timer: float = 0.0
+var _prefire_triggered: bool = false
+
+var _disty: float = 0.0
+var _distx: float = 0.0
+var _move_speed: float = 0.0
+var _move_offset := Vector2.ZERO  # current displacement from the spawn footprint (x, y)
+var _move_started: bool = false
+var _at_destination: bool = false
+
+var _stopat: float = 0.0
+var _stopat_reached: bool = false
+var _pausing: bool = false
+var _pause_timer: float = 0.0
+const PAUSE_DURATION := 1.0
+
+var _clip_material: ShaderMaterial = null
+
+
+func _ready() -> void:
+	super._ready()
+	hits_remaining = HITS_TO_KILL
+	# Damage is gated on scroll visibility: bullets pass through until 1/3 of
+	# the sprite is visible (latched manually in _process via the shared ratio).
+	_visibility_gated = true
+	add_to_group("tracker")
+	_disty = get_meta("disty", 0.0)
+	_distx = get_meta("distx", 0.0)
+	_stopat = get_meta("stopat", 0.0)
+	# _disty/_distx never change after _ready, so cache the derived constants
+	# instead of recomputing them every frame while moving.
+	# Travel speed: total path length (diagonal if both axes are set) over 4 s.
+	var path_length := Vector2(_distx, _disty).length()
+	_move_speed = path_length / 4.0 if path_length > 0.0 else 1.0
+
+	var sprite_size := sprite.texture.get_size() * sprite.scale
+	_sprite_height = sprite_size.y
+	_sprite_width = sprite_size.x
+	collision_shape.shape = RectangleShape2D.new()
+	collision_shape.shape.size = Vector2(sprite_size.x * 0.7, sprite_size.y * 0.7)
+	_update_visual_offset()
+
+	_clip_material = ShaderMaterial.new()
+	_clip_material.shader = CLIP_SHADER
+	_clip_material.set_shader_parameter("sprite_size", sprite_size)
+	_clip_material.set_shader_parameter("move_offset_y", 0.0)
+	_clip_material.set_shader_parameter("clip_enabled", true)
+	_clip_material.set_shader_parameter("clip_at_dest", true)
+	_clip_material.set_shader_parameter("dest_offset_x", _distx)
+	_clip_material.set_shader_parameter("dest_offset_y", _disty)
+	sprite.material = _clip_material
+
+	sprite.visible = true
+	collision_shape.disabled = true
+
+
+func _process(delta: float) -> void:
+	if _destroyed:
+		return
+
+	var screen_size := ScreenBounds.size
+	if position.y > screen_size.y + 200 or position.y < -200:
+		if not has_meta("worldmap_tracker"):
+			queue_free()
+
+	# The sprite slides out from under the fixed clip footprint, so measure
+	# visibility against the sprite's global position. Fires only while the
+	# sprite is at least partially on screen.
+	var visibility_ratio := visible_height_ratio(sprite.global_position.y, _sprite_height, screen_size.y)
+	if visibility_ratio >= VISIBILITY_VULNERABLE_RATIO and not _is_vulnerable:
+		_is_vulnerable = true
+
+	if not _move_started:
+		_move_started = get_meta("move_started", false)
+		if _move_started:
+			collision_shape.disabled = false
+
+	var target_offset := Vector2(_distx, _disty)
+	var path_length := target_offset.length()
+
+	if _move_started and not _at_destination:
+		if not is_equal_approx(_move_offset.distance_to(target_offset), 0.0):
+			var should_move := true
+			if _stopat > 0.0 and not _stopat_reached:
+				# Progress = distance already traveled from the spawn footprint
+				# over the total path length (works for vertical, horizontal
+				# and diagonal travel alike).
+				var progress := _move_offset.length() / path_length if path_length > 0.0 else 1.0
+				if progress >= _stopat and not _pausing:
+					_pausing = true
+					_pause_timer = PAUSE_DURATION
+
+				if _pausing:
+					_pause_timer -= delta
+					if _pause_timer <= 0.0:
+						_pausing = false
+						_stopat_reached = true
+					should_move = false
+
+			if should_move:
+				var step: float = _move_speed * delta
+				_move_offset = _move_offset.move_toward(target_offset, step)
+				_update_visual_offset()
+		else:
+			_at_destination = true
+			sprite.visible = false
+			collision_shape.disabled = true
+			_clip_material.set_shader_parameter("clip_enabled", false)
+			_clip_material.set_shader_parameter("clip_at_dest", false)
+
+	if _alt_texture_timer > 0.0:
+		_alt_texture_timer -= delta
+		if _alt_texture_timer <= 0.0:
+			sprite.texture = TRACKER_TEX_1
+			_alt_texture_timer = 0.0
+
+	var player := Player.instance
+	var is_deployed := _move_started and not _at_destination and sprite.visible
+	if is_deployed and visibility_ratio > 0.0 and is_instance_valid(player) and GameBus.enemy_spawning_enabled:
+		if not _has_entered_screen:
+			_has_entered_screen = true
+			_fire_timer = 1.0
+
+		_fire_timer -= delta
+
+		if _fire_timer <= 0.01 and not _prefire_triggered:
+			_prefire_triggered = true
+			sprite.texture = TRACKER_TEX_2
+
+		if _fire_timer <= 0.0:
+			_fire_timer = FIRE_INTERVAL
+			_prefire_triggered = false
+			_alt_texture_timer = 0.4
+			_fire()
+
+
+func _update_visual_offset() -> void:
+	sprite.position = Vector2(_move_offset.x, _move_offset.y)
+	collision_shape.position = Vector2(
+		_sprite_width * 0.5 + _move_offset.x,
+		_sprite_height * 0.5 + _move_offset.y
+	)
+	if _clip_material != null:
+		_clip_material.set_shader_parameter("move_offset_x", _move_offset.x)
+		_clip_material.set_shader_parameter("move_offset_y", _move_offset.y)
+
+
+func _fire() -> void:
+	var player := Player.instance
+	if not is_instance_valid(player):
+		return
+	var bullet_dir := (player.global_position - sprite.global_position).normalized()
+	var bullet_origin := sprite.global_position + Vector2(119.0, 149.0)
+	ObjectPool.spawn_enemy_bullet(get_parent(), bullet_origin, bullet_dir)
+
+
+
+func _on_killed() -> void:
+	_destroyed = true
+	var worldmap := get_parent()
+	if worldmap != null and worldmap.has_method("mark_tracker_slot_killed"):
+		worldmap.mark_tracker_slot_killed(get_meta("slot_key", ""))
+	HitFlashHelper.stop_all_flashes_on(_sprite_2d)
+	var explosion_center := position + Vector2(
+		_sprite_width * 0.5 + _move_offset.x,
+		_sprite_height * 0.5 + _move_offset.y
+	)
+	ObjectPool.spawn_explosion(get_parent(), explosion_center, 0.8)
+	queue_free()
+
+
+func is_destroyed() -> bool:
+	return _destroyed
+

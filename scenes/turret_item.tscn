@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/turret_item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/turret/turret_item1.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_turretitem"]
+size = Vector2(60, 60)
+
+[node name="TurretItem" type="Area2D"]
+collision_layer = 16
+collision_mask = 1
+z_index = 4
+script = ExtResource("1")
+
+[node name="SpriteBack" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+scale = Vector2(1.0, 1.0)
+
+[node name="SpriteFront" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+scale = Vector2(1.0, 1.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_turretitem")

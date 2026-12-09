@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://tank_scene"]
+
+[ext_resource type="Script" path="res://scripts/tank.gd" id="1_tank"]
+[ext_resource type="Texture2D" path="res://sprites/garage/garage_tank1.png" id="2_tank_tex"]
+
+[node name="Tank" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+monitorable = false
+script = ExtResource("1_tank")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tank_tex")
+centered = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]

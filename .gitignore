@@ -1,0 +1,30 @@
+# Godot specific
+.godot/
+import/
+*.translation
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+.groupedtimelineinclude
+*.swp
+*.swo
+*~
+
+# Archive
+archive/
+
+# Worldmap source images (large, >100MB; only used by scripts/split_worldmap.py)
+worldmap/input/
+
+# Web export build output (prebuilt HTML5/WASM binaries; rebuild via Godot's "Web" export preset)
+web/

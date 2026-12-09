@@ -1,0 +1,302 @@
+{
+  "version": 1,
+  "_note": "bullet_level is the in-game bullet level (1-5, as shown by the HUD). Levels must be listed in ascending bullet_level order — the loader refuses a weapon whose labels are out of sequence.",
+  "weapons": [
+    {
+      "id": "orange",
+      "name": "ORANGE MAGMA WAVE",
+      "levels": [
+        {
+          "bullet_level": 1,
+          "speed": 2400, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "ORANGE_SHEET", "mirror": true, "offset_x": 40, "offset_y": -160 }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 2,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0,
+              "swerve": { "amplitude_choices": [40, 80], "frequency_choices": [30, 35, 40], "start_offset_choices": [0.6, 1.0] },
+              "shots": [
+              { "sheet": "ORANGE_BIG_SHEET", "mirror": true, "offset_x": 40, "offset_y": -160, "scale": [0.71, 0.71] }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 3,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0,
+              "swerve": { "amplitude_choices": [40, 80], "frequency_choices": [30, 35, 40], "start_offset_choices": [0.6, 1.0] },
+              "shots": [
+              { "sheet": "ORANGE_BIG_SHEET", "mirror": true, "offset_x": 40, "offset_y": -160, "scale": [0.71, 0.71], "double_damage": true }
+            ] },
+            { "delay_ms": 80, "shots": [
+              { "sheet": "ORANGE_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160 }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 4,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0,
+              "swerve": { "amplitude_choices": [40, 80], "frequency_choices": [30, 35, 40], "start_offset_choices": [0.6, 1.0] },
+              "shots": [
+              { "sheet": "ORANGE_ORB_SHEET", "mirror": true, "offset_x": 40, "offset_y": -160, "angle_deg": 6.0, "double_damage": true }
+            ] },
+            { "delay_ms": 100, "shots": [
+              { "sheet": "ORANGE_ORB_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160, "angle_deg": 6.0, "double_damage": true }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 5,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0,
+              "swerve": { "amplitude_choices": [40, 80], "frequency_choices": [30, 35, 40], "start_offset_choices": [0.6, 1.0] },
+              "shots": [
+              { "sheet": "ORANGE_BIG_SHEET", "mirror": true, "offset_x": 40, "offset_y": -160, "angle_deg": 6.0, "double_damage": true }
+            ] },
+            { "delay_ms": 90, "shots": [
+              { "sheet": "ORANGE_ORB_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160, "angle_deg": 6.0, "double_damage": true }
+            ] },
+            { "delay_ms": 170, "shots": [
+              { "sheet": "ORANGE_ORB_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160, "double_damage": true }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "red",
+      "name": "RED MAGNETIC TORPS",
+      "levels": [
+        {
+          "bullet_level": 1,
+          "speed": 2400, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 30, "offset_y": -120, "angle_deg": 10.0, "scale": [0.68, 0.68] }
+            ] },
+            { "delay_ms": 45, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 80, "offset_y": -120, "angle_deg": 30.0, "scale": [0.68, 0.68] }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 2,
+          "speed": 2600, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 30, "offset_y": -120, "angle_deg": 8.0, "scale": [0.68, 0.68] }
+            ] },
+            { "delay_ms": 20, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 55, "offset_y": -120, "angle_deg": 25.0, "scale": [0.68, 0.68] }
+            ] },
+            { "delay_ms": 50, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 80, "offset_y": -120, "angle_deg": 40.0, "scale": [0.68, 0.68] }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 3,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 30, "offset_y": -120, "angle_deg": 8.0, "scale": [1, 1], "double_damage": true }
+            ] },
+            { "delay_ms": 20, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 55, "offset_y": -120, "angle_deg": 25.0, "scale": [0.68, 0.68] }
+            ] },
+            { "delay_ms": 50, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 80, "offset_y": -120, "angle_deg": 40.0, "scale": [0.68, 0.68] }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 4,
+          "speed": 3000, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 30, "offset_y": -120, "angle_deg": 8.0, "scale": [1, 1], "double_damage": true }
+            ] },
+            { "delay_ms": 20, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 55, "offset_y": -120, "angle_deg": 25.0, "scale": [1, 1], "double_damage": true }
+            ] },
+            { "delay_ms": 50, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 80, "offset_y": -120, "angle_deg": 40.0, "scale": [0.68, 0.68] }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 5,
+          "speed": 3200, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 30, "offset_y": -120, "angle_deg": 8.0, "scale": [1, 1], "double_damage": true }
+            ] },
+            { "delay_ms": 20, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 55, "offset_y": -120, "angle_deg": 25.0, "scale": [1, 1], "double_damage": true }
+            ] },
+            { "delay_ms": 50, "shots": [
+              { "sheet": "RED_SHEET", "mirror": true, "offset_x": 80, "offset_y": -120, "angle_deg": 40.0, "scale": [1, 1], "double_damage": true }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blue",
+      "name": "BLUE ANTI-MATTER PARTICLE BEAM",
+      "levels": [
+        {
+          "bullet_level": 1,
+          "speed": 2400, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "BLUE_SHEET", "mirror": true, "offset_x": 50, "offset_y": -160, "angle_deg": 6.0 }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 2,
+          "speed": 2600, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "BLUE_BIG_SHEET", "mirror": true, "offset_x": 70, "offset_y": -195, "double_damage": true }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 3,
+          "speed": 2600, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "BLUE_BIG_SHEET", "mirror": true, "offset_x": 70, "offset_y": -195, "double_damage": true }
+            ] },
+            { "delay_ms": 0, "shots": [
+              { "sheet": "BLUE_SHEET", "mirror": true, "offset_x": 70, "offset_y": 160, "angle_deg": 6.0, "aim": "down", "scale": [1, -1] }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 4,
+          "speed": 2600, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "BLUE_BIG_SHEET", "mirror": true, "offset_x": 70, "offset_y": -195, "angle_deg": 6.0, "double_damage": true }
+            ] },
+            { "delay_ms": 0, "shots": [
+              { "sheet": "BLUE_SHEET", "mirror": true, "offset_x": 70, "offset_y": 160, "angle_deg": 6.0, "aim": "down", "scale": [1, -1] }
+            ] },
+            { "delay_ms": 100, "shots": [
+              { "sheet": "BLUE_SHEET", "offset_x": 0, "offset_y": -195 }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 5,
+          "speed": 2600, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "BLUE_BIG_SHEET", "mirror": true, "offset_x": 70, "offset_y": -195, "angle_deg": 6.0, "double_damage": true }
+            ] },
+            { "delay_ms": 0, "shots": [
+              { "sheet": "BLUE_BIG_SHEET", "mirror": true, "offset_x": 70, "offset_y": 195, "angle_deg": 6.0, "aim": "down", "scale": [1, -1], "double_damage": true }
+            ] },
+            { "delay_ms": 100, "shots": [
+              { "sheet": "BLUE_SHEET", "offset_x": 0, "offset_y": 195, "aim": "down", "scale": [1, -1] }
+            ] },
+            { "delay_ms": 100, "shots": [
+              { "sheet": "BLUE_SHEET", "offset_x": 0, "offset_y": -195 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "name": "GREEN EMERALD LASER",
+      "levels": [
+        {
+          "bullet_level": 1,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "GREEN_MID_SHEET", "offset_x": 0, "offset_y": -160 }
+            ] },
+            { "delay_ms": 65, "shots": [
+              { "sheet": "GREEN_LEFT_SHEET", "sheet_mirrored": "GREEN_RIGHT_SHEET", "mirror": true, "offset_x": 50, "offset_y": -160 }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 2,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "GREEN_MID_SHEET", "offset_x": 0, "offset_y": -160 }
+            ] },
+            { "delay_ms": 70, "shots": [
+              { "sheet": "GREEN_MID_SHEET", "offset_x": 0, "offset_y": -160 }
+            ] },
+            { "delay_ms": 135, "shots": [
+              { "sheet": "GREEN_LEFT_SHEET", "sheet_mirrored": "GREEN_RIGHT_SHEET", "mirror": true, "offset_x": 50, "offset_y": -160 }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 3,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "GREEN_BIG_SHEET", "mirror": true, "offset_x": 30, "offset_y": -160, "angle_deg": 6.0, "double_damage": true }
+            ] },
+            { "delay_ms": 72, "shots": [
+              { "sheet": "GREEN_MID_SHEET", "offset_x": 0, "offset_y": -160 }
+            ] },
+            { "delay_ms": 141, "shots": [
+              { "sheet": "GREEN_LEFT_SHEET", "sheet_mirrored": "GREEN_RIGHT_SHEET", "mirror": true, "offset_x": 50, "offset_y": -160 }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 4,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "GREEN_BIG_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160, "double_damage": true }
+            ] },
+            { "delay_ms": 70, "shots": [
+              { "sheet": "GREEN_BIG_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160, "angle_deg": 5.0, "double_damage": true }
+            ] },
+            { "delay_ms": 140, "shots": [
+              { "sheet": "GREEN_BIG_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160, "angle_deg": 10.0, "double_damage": true }
+            ] }
+          ]
+        },
+        {
+          "bullet_level": 5,
+          "speed": 2800, "shared_cycle_start": true,
+          "volleys": [
+            { "delay_ms": 0, "shots": [
+              { "sheet": "GREEN_BIGGER_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160, "double_damage": true }
+            ] },
+            { "delay_ms": 90, "shots": [
+              { "sheet": "GREEN_BIG_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160, "double_damage": true }
+            ] },
+            { "delay_ms": 160, "shots": [
+              { "sheet": "GREEN_BIG_SHEET", "mirror": true, "offset_x": 55, "offset_y": -160, "double_damage": true }
+            ] }
+          ]
+        }
+      ]
+    }
+  ]
+}

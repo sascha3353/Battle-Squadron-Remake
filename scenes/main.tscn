@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://d3x6ac8vk2x7b"]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="2_mqr4s"]
+[ext_resource type="Texture2D" path="res://sprites/player/player_sheet.png" id="3_bi2cx"]
+[ext_resource type="Script" path="res://scripts/enemy_spawner.gd" id="4_ymmd5"]
+[ext_resource type="Script" path="res://scripts/info_label.gd" id="5_weplbl"]
+[ext_resource type="Script" path="res://scripts/capsule_hud.gd" id="6_capsulehud"]
+[ext_resource type="Script" path="res://scripts/pause_label.gd" id="8_pauselabel"]
+[ext_resource type="Script" path="res://scripts/worldmap_background.gd" id="9_bg"]
+[ext_resource type="Script" path="res://scripts/dev_hud.gd" id="10_devhud"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p1vrh"]
+size = Vector2(141, 128.4)
+
+[node name="Main" type="Node2D"]
+
+[node name="WorldmapBackground" type="Node2D" parent="."]
+script = ExtResource("9_bg")
+tile_folder = "res://worldmap/"
+
+[node name="Enemy1Spawner" type="Node2D" parent="."]
+script = ExtResource("4_ymmd5")
+
+[node name="Player" type="Area2D" parent="."]
+collision_layer = 1
+collision_mask = 12
+z_index = 10
+script = ExtResource("2_mqr4s")
+
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+texture = ExtResource("3_bi2cx")
+region_enabled = true
+region_rect = Rect2(0, 0, 235, 214)
+scale = Vector2(1.0, 1.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("RectangleShape2D_p1vrh")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="InfoLabel" type="Control" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -940.0
+offset_top = 12.0
+offset_right = -20.0
+offset_bottom = 60.0
+script = ExtResource("5_weplbl")
+
+[node name="CapsuleHUD" type="Control" parent="HUD"]
+script = ExtResource("6_capsulehud")
+
+[node name="PauseLabel" type="Control" parent="HUD"]
+script = ExtResource("8_pauselabel")
+
+[node name="DevHUD" type="Control" parent="HUD"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 12.0
+script = ExtResource("10_devhud")
