@@ -8,6 +8,7 @@ const TRACKER_TEX_2 := preload("res://sprites/tracker/tracker2.png")
 const CLIP_SHADER := preload("res://shaders/tracker_clip.gdshader")
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var fire_sprite: Sprite2D = $Sprite2D/TrackerFire
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 var _sprite_height: float = 0.0
@@ -18,6 +19,7 @@ var _destroyed: bool = false
 
 var _alt_texture_timer: float = 0.0
 var _prefire_triggered: bool = false
+var _fire_flash_tween: Tween = null
 
 var _disty: float = 0.0
 var _distx: float = 0.0
@@ -70,6 +72,8 @@ func _ready() -> void:
 
 	sprite.visible = true
 	collision_shape.disabled = true
+	if is_instance_valid(fire_sprite):
+		fire_sprite.self_modulate.a = 0.0
 
 
 func _process(delta: float) -> void:
@@ -171,6 +175,24 @@ func _fire() -> void:
 	var bullet_origin := sprite.global_position + Vector2(119.0, 149.0)
 	ObjectPool.spawn_enemy_bullet(get_parent(), bullet_origin, bullet_dir)
 
+
+
+func _trigger_muzzle_flash() -> void:
+	if not is_instance_valid(fire_sprite):
+		return
+	if _fire_flash_tween:
+		_fire_flash_tween.kill()
+	fire_sprite.self_modulate.a = 0.0
+	_fire_flash_tween = create_tween()
+	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 1.0, 0.08)
+	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 0.0, 0.08)
+	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 1.0, 0.08)
+	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 0.0, 0.08)
+
+
+func _apply_hit_feedback() -> void:
+	super._apply_hit_feedback()
+	_trigger_muzzle_flash()
 
 
 func _on_killed() -> void:

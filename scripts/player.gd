@@ -60,7 +60,6 @@ var _intro_target_y: float = 0.0
 # Fade-out state used by the debug E-key explosion.
 var _fading_out: bool = false
 var _fade_tween: Tween = null
-var _respawn_position: Vector2 = Vector2.ZERO
 
 # Original sprite state saved when fading out, restored on respawn.
 var _original_texture: Texture2D = null
@@ -78,35 +77,27 @@ func _ready() -> void:
 	_sprite_width = tex_size.x
 
 	_current_pair_index = 0
-	#call_deferred("_start_intro")  # TEMPORARILY DISABLED
-	call_deferred("_center_bottom")
+	call_deferred("_start_intro")
 	call_deferred(&"_show_collision_status")
 	area_entered.connect(_on_area_entered)
 	
 
 
-#func _start_intro() -> void:
-#	_intro_active = true
-#	var screen_size := ScreenBounds.size
-#	# Start below the visible screen
-#	position = Vector2(
-#		ScreenBounds.visible_center_x(),
-#		screen_size.y + _sprite_height
-#	)
-#	# Target is 500px up from the normal bottom position
-#	_intro_target_y = screen_size.y - _sprite_height / 2.0 - 500.0
+func _start_intro() -> void:
+	_intro_active = true
+	var screen_size := ScreenBounds.size
+	# Start below the visible screen
+	position = Vector2(
+		ScreenBounds.visible_center_x(),
+		screen_size.y + _sprite_height
+	)
+	# Target is 500px up from the normal bottom position
+	_intro_target_y = screen_size.y - _sprite_height / 2.0 - 500.0
 
 
 func _exit_tree() -> void:
 	if instance == self:
 		instance = null
-
-
-func _center_bottom() -> void:
-	position = Vector2(
-		ScreenBounds.visible_center_x(),
-		ScreenBounds.size.y - _sprite_height / 2.0
-	)
 
 
 func _process(delta: float) -> void:
@@ -120,12 +111,12 @@ func _process(delta: float) -> void:
 	var screen_size := ScreenBounds.size
 
 	# Intro sequence: auto-move upward before player takes control
-	#if _intro_active:
-	#	position.y -= INTRO_SPEED_Y * delta
-	#	if position.y <= _intro_target_y:
-	#		position.y = _intro_target_y
-	#		_intro_active = false
-	#	return
+	if _intro_active:
+		position.y -= INTRO_SPEED_Y * delta
+		if position.y <= _intro_target_y:
+			position.y = _intro_target_y
+			_intro_active = false
+		return
 
 	var input_x := Input.get_axis("left", "right")
 	var input_y := Input.get_axis("up", "down")
@@ -309,13 +300,13 @@ func _show_collision_status() -> void:
 
 
 ## Tweens the player sprite's alpha to 0, waits 0.5 seconds, then respawns
-## the player at the explosion position with full alpha. Mirrors enemy death
-## (explosion first), but instead of queue_free() the player is reset and continues.
+## the player via the intro (moves in from the bottom of the screen), with
+## full alpha. Mirrors enemy death (explosion first), but instead of
+## queue_free() the player is reset and continues.
 func _fade_out_player() -> void:
 	if _fading_out:
 		return
 	_fading_out = true
-	_respawn_position = position
 	HitFlashHelper.stop_all_flashes_on(sprite_2d)
 	sprite_2d.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	sprite_2d.self_modulate = Color.WHITE
@@ -335,8 +326,9 @@ func _fade_out_player() -> void:
 
 
 ## Reset the player after the fade-out: restore alpha, sprite texture and
-## region, return to the position where the explosion happened, clear the
-## fading flag so E can be used again.
+## region, then start the intro so the player moves in from the bottom of
+## the screen, like the initial game start. Clear the fading flag so E
+## can be used again.
 func _respawn_player() -> void:
 	_fading_out = false
 	HitFlashHelper.stop_all_flashes_on(sprite_2d)
@@ -346,7 +338,7 @@ func _respawn_player() -> void:
 		sprite_2d.texture = _original_texture
 		sprite_2d.region_rect = _original_region_rect
 	sprite_2d.region_enabled = true
-	position = _respawn_position
+	_start_intro()
 	InfoLabel.show_info("PLAYER RESPAWNED")
 
 

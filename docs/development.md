@@ -9,7 +9,7 @@
 
 ## Player Notes
 
-- An intro sequence (ship flying up from below the screen on spawn) exists in `player.gd` but is **currently disabled via commented-out code**; the player starts centered at the bottom.
+- An intro sequence (ship flying up from below the screen on spawn) is implemented in `player.gd`: the player starts below the visible screen and slides up to the bottom target. It also runs on respawn (via the debug X-key explosion), so the player moves in from the bottom of the screen just like on the initial game start.
 - Movement and shooting are disabled while the game is paused (**P**).
 - Tilt animation thresholds: 0.04s / 0.12s of sustained horizontal input step through the tilt frames.
 

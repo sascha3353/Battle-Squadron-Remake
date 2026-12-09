@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/tracker.gd" id="1_tracker"]
 [ext_resource type="Texture2D" path="res://sprites/tracker/tracker1.png" id="2_tracker_tex"]
+[ext_resource type="Texture2D" path="res://sprites/tracker/tracker1_fire.png" id="3_tracker_fire_tex"]
 
 [node name="Tracker" type="Area2D"]
 collision_layer = 4
@@ -13,6 +14,12 @@ script = ExtResource("1_tracker")
 texture = ExtResource("2_tracker_tex")
 centered = false
 scale = Vector2(1.0, 1.0)
+
+[node name="TrackerFire" type="Sprite2D" parent="Sprite2D"]
+texture = ExtResource("3_tracker_fire_tex")
+centered = true
+position = Vector2(119, 112)
+self_modulate = Color(1, 1, 1, 0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 0)

@@ -48,12 +48,12 @@ The standard green flash = **2 on/off cycles × 0.06 s per phase = 0.24 s total*
 | enemy3 | green flash (base, no override) | main sprite | 2 cycles | 0.06 s | 0.24 s | normal |
 | enemy4 | **visibility blink** via `camouflage.gdshader` (`visibility` param) — no tint; reveals un-camouflaged texture | whole sprite | **4 blinks** (8 phases) | 0.06 s | **0.48 s** | invisible (camouflage restored) |
 | vault | **texture damage sequence**, tint suppressed (`_apply_flash_color` no-op): hit1 → hit2 ×2 → hit3 → hit4 ×2 | main sprite region | 6 frames | 0.04 s | 0.24 s | neutral frame |
-| tracker | green flash (base via `super._on_bullet_hit`) | full sprite (works because `tracker_clip.gdshader` preserves modulate via `v_modulate`) | 2 cycles | 0.06 s | 0.24 s | normal |
+| tracker | green flash (base via `super._on_bullet_hit`) **plus muzzle flash** (`TrackerFire` overlay alpha pulse) on every hit | full sprite (works because `tracker_clip.gdshader` preserves modulate via `v_modulate`) | 2 cycles | 0.06 s | 0.24 s | normal |
 | turret | green flash on the **inner rotating part only** (`flash_sprite`) — outer hull untinted; **plus muzzle flash** (`TurretFire` overlay alpha pulse) on every hit | inner sprite | 2 cycles | 0.06 s | 0.24 s | inner restored |
 | shed | **texture swap** `shed_hit.png` ↔ normal (`flash_texture`) | main sprite texture | 4 toggles (2 cycles) | 0.06 s | 0.24 s | normal texture |
 | sphere | **no tint/swap** — hit **overlay** (`sphere_hit.png`, offset +34/+80) fades out; alive blink (sphere1↔sphere2 @ 0.35 s ±0.05) pauses while the overlay runs | separate overlay sprite | 1 fade | — | **0.25 s** (EASE_OUT) | overlay transparent, blink resumes |
 | garage (per zone) | **overlay visibility toggle** (`garage_hit1/2.png` via `flash_visible`) | per-zone overlay sprite | 4 toggles (2 cycles) | 0.06 s | 0.24 s | overlay hidden |
-| tank | green flash (direct `HitFlashHelper.flash(sprite, 2)` in its own `_on_bullet_hit`; deliberately 1 damage per hit, no double-damage bonus) | full sprite | 2 cycles | 0.06 s | 0.24 s | normal |
+| tank | green flash (direct `HitFlashHelper.flash(sprite_back, 2)` in its own `_on_bullet_hit`; deliberately 1 damage per hit, no double-damage bonus) | full sprite | 2 cycles | 0.06 s | 0.24 s | normal |
 | player | green flash (self, same helper — `trigger_hit_flash()`) | own sprite | 2 cycles | 0.06 s | 0.24 s | normal |
 
 Notes:

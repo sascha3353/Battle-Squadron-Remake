@@ -2,9 +2,14 @@
 
 # Battle Squadron Remake
 
-Honoring one of the best Amiga games ever made, this is an attempt to re-create the orignal arcade feeling on a modern platform with hi-res graphics. Built with **Godot 4.7**.
+Honoring one of the best Amiga shooters ever made, this is an attempt to re-create the orignal arcade feeling on a modern platform with hi-res graphics. Built with **Godot 4.7**.
 
 The original is the classic Amiga game **Battle Squadron** (1989 by Cope-Com / Innerprise). Made by Martin Pedersen, Torben Bakager Larsen and Ron Klaren.
+
+Some of this work is also based on these projects:
+
+- https://amiga.lychesis.net/games/BattleSquadron.html
+- https://github.com/olivierh59500/battlesquadron
 
 ## Features
 

@@ -62,7 +62,7 @@ Object placements are defined in `data/positions.json` — a top-level `objects`
 ## Tank (`tank`)
 
 - Spawned by the **garage** as part of the roof-slide animation. A self-contained `Area2D` scene (`tank.tscn`) extending `enemy_base.gd`; the garage instantiates it (drawn between way and roof) and calls `deploy()` once the roof slide finishes.
-- Animated treads: alternates between `garage_tank1.png` and `garage_tank2.png` every 0.08s while rising.
+- Animated treads: alternates between `garage_tank1.png` and `garage_tank2.png` every 0.15s while rising, crossfading between the two textures via `CrossfadeEngine` (0.15 s per crossfade).
 - Rises upward at 200 px/s until its top edge is a few px below the way's top edge (6px for garage1, 20px for other variants), then stops.
 - Once risen, fires aimed bullets at the player every 2 seconds (first shot after 0.5s) — the tank handles its own aiming and firing.
 - **5 hits** to destroy; flashes via `HitFlashHelper` (exactly 1 damage per bullet — no double-damage bonus).
@@ -75,7 +75,7 @@ Object placements are defined in `data/positions.json` — a top-level `objects`
 - Spawned from the worldmap `data/positions.json` with metadata: `disty` (vertical travel in px) and/or `distx` (horizontal travel in px; positive = right, negative = left — at least one must be non-zero), `stopat` (pause point as a fraction of the path), and `movetime` (fraction of screen height that must scroll past before the move starts; `move_started` is runtime-only). Diagonal travel is supported by combining both.
 - Moves upward at a calculated speed (total distance / 4 seconds), with a configurable pause at `stopat` progress (1 second duration).
 - Once fully deployed (reaches the `disty`/`distx` destination), the sprite becomes invisible and collision is disabled.
-- **5 hits** to destroy. Before becoming vulnerable (1/3 visible on screen), player bullets pass through harmlessly. Hit feedback: green double flash like other enemies (the clip shader preserves modulate — `v_modulate` in `tracker_clip.gdshader` — so tints survive the alpha clipping).
+- **5 hits** to destroy. Before becoming vulnerable (1/3 visible on screen), player bullets pass through harmlessly. Hit feedback: green double flash like other enemies (the clip shader preserves modulate — `v_modulate` in `tracker_clip.gdshader` — so tints survive the alpha clipping), plus a `TrackerFire` muzzle-flash overlay pulse (same as the turret).
 - Fires aimed bullets at the player every **2 seconds**, with a 1-second initial delay on entering the screen. A pre-fire visual cue: the sprite swaps to `tracker2.png` briefly before each shot.
 - On death: marks the slot as killed on the worldmap, spawns an explosion, and `queue_free`s.
 - Worldmap trackers have the `worldmap_tracker` metadata key set, which prevents them from being `queue_free`'d when off-screen (they stay until deployed).

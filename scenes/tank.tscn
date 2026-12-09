@@ -14,4 +14,9 @@ script = ExtResource("1_tank")
 texture = ExtResource("2_tank_tex")
 centered = false
 
+[node name="SpriteFront" type="Sprite2D" parent="."]
+texture = ExtResource("2_tank_tex")
+centered = false
+modulate = Color(1, 1, 1, 0)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
