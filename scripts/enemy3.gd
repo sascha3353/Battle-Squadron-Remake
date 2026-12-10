@@ -8,6 +8,7 @@ const SWAY_SPEED := 2.5
 const SWAY_AMOUNT := 100.0
 
 const TEXTURE_NORMAL := preload("res://sprites/enemies/enemy3.png")
+const HIT_2 := preload("res://audio/enemy_hit_2.wav")
 
 ## If set to a positive value, overrides the random spawn x-position.
 var xpos: float = -1.0
@@ -152,7 +153,9 @@ func _check_side() -> void:
 	_is_far_side = dist_ahead > dist_behind
 
 
-
+func _apply_hit_feedback() -> void:
+	super._apply_hit_feedback()
+	Sfx.play(HIT_2)
 
 
 func _fire_bullet() -> void:

@@ -20,6 +20,7 @@
 | `GameBus` | `scripts/game_bus.gd` | Signal bus (`mcapsule_collected`, `enemy_spawning_enabled`) |
 | `BulletConfig` | `scripts/bullet_config.gd` | Bullet sprite sheets, frame sizes, and `BulletData` class |
 | `HitFlashHelper` | `scripts/hit_flash_helper.gd` | Centralized flash effect management |
+| `Sfx` | `scripts/sfx.gd` | SFX audio bus (`SFX`) with a player pool; `play(path)` (one instance per path — retriggering the same path restarts it), `play_random_pitch(path, spread)`, `set_volume(linear)`; master volume `MASTER_VOLUME := 0.5` applied to the bus on ready |
 
 ## Data Files
 - **`data/spawnlist.json`** - Scripted enemy spawn timing, types, counts, delays, and x-positions. Validated at load by `spawnlist_validator.gd` (strict: any problem disables the spawner); validate with `godot --headless -s tests/validate_spawnlist.gd`.
@@ -97,7 +98,7 @@
 | `positions_validator.gd` | positions.json schema validation (entry-level problems skip that entry) |
 | `split_worldmap.py` | Splits source worldmap images into `worldmap/tile_XX.png` |
 
-Autoloads: `ScreenBounds`, `ObjectPool`, `GameBus`, `BulletConfig`, `HitFlashHelper` (see Key Autoloads).
+Autoloads: `ScreenBounds`, `ObjectPool`, `GameBus`, `BulletConfig`, `HitFlashHelper`, `Sfx` (see Key Autoloads).
 
 ## Enemy Types & Key Behaviors
 | Enemy | Hits | Key Behavior |

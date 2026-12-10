@@ -7,6 +7,8 @@ const FIRE_INTERVAL := 2.0
 const DESTROYED_TEXTURE := preload("res://sprites/turret/turret_destroyed.png")
 const TURRET_ITEM_SCENE := preload("res://scenes/turret_item.tscn")
 const CROSSFADE_SHADER := preload("res://shaders/crossfade.gdshader")
+const EXPLOSION_2 := preload("res://audio/explosion_2.wav")
+const HIT_1 := preload("res://audio/enemy_hit_1.wav")
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var inner_sprite: Sprite2D = $Sprite2D/InnerSprite
@@ -126,6 +128,7 @@ func _apply_hit_feedback() -> void:
 	sprite.modulate = Color.WHITE
 	sprite.self_modulate = Color.WHITE
 	_trigger_muzzle_flash()
+	Sfx.play(HIT_1)
 
 
 func _on_killed() -> void:
@@ -143,6 +146,7 @@ func _on_killed() -> void:
 	if worldmap != null and worldmap.has_method("mark_turret_slot_killed"):
 		worldmap.mark_turret_slot_killed(get_meta("slot_key", ""))
 
+	Sfx.play(EXPLOSION_2)
 	ObjectPool.spawn_explosion(self, Vector2(188.0, 188.0), 0.9)
 
 	set_deferred("monitorable", false)

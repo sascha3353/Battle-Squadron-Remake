@@ -20,6 +20,7 @@ const PLAYER_EXPLOSION_FPS := 14.0  # slightly faster than the standard 14.0 fps
 
 # Texture shown on the player sprite while it is fading out/exploding.
 const PLAYER_EXPLODES_TEXTURE := preload("res://sprites/player/player_explodes.png")
+const PLAYER_DEATH := preload("res://audio/player_death.wav")
 
 # Tilt animation — sprite sheet regions (player_sheet.png, 235×214 per frame)
 # Layout: [neutral][left1][left2][left3][right1][right2][right3]
@@ -230,6 +231,7 @@ func _input(event: InputEvent) -> void:
 				InfoLabel.show_info(state)
 			KEY_X:
 				# Debug: trigger a player-sheet explosion on the player sprite, then fade out.
+				Sfx.play(PLAYER_DEATH)
 				var explosion := ObjectPool.spawn_explosion(
 					get_parent(), position, 1.0,
 					PLAYER_EXPLOSION_SHEET, PLAYER_EXPLOSION_FRAMES,

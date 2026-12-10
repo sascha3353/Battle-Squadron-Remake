@@ -22,6 +22,7 @@ ObjectPool="*res://scripts/object_pool.gd"
 GameBus="*res://scripts/game_bus.gd"
 BulletConfig="*res://scripts/bullet_config.gd"
 HitFlashHelper="*res://scripts/hit_flash_helper.gd"
+Sfx="*res://scripts/sfx.gd"
 
 [display]
 

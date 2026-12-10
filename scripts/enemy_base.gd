@@ -10,6 +10,7 @@ var _sprite_2d: Sprite2D = null
 ## Threshold of the visible-height fraction at which worldmap buildings and
 ## enemies become vulnerable (used by turret, shed, sphere, tracker, garage).
 const VISIBILITY_VULNERABLE_RATIO := 1.0 / 3.0
+const EXPLOSION_1 := preload("res://audio/explosion_1.wav")
 
 ## Set to true once the enemy/building can take damage. Turret/shed/sphere/
 ## tracker latch it via update_visibility_vulnerability(); the garage tank is
@@ -113,6 +114,7 @@ func _apply_hit_feedback() -> void:
 func _on_killed() -> void:
 	# Stop any active flash before dying
 	HitFlashHelper.stop_all_flashes_on(_sprite_2d)
+	Sfx.play(EXPLOSION_1)
 	ObjectPool.spawn_explosion(get_parent(), position, 0.6)
 	queue_free()
 

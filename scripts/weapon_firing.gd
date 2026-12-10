@@ -20,8 +20,16 @@ static func fire(level_def: Dictionary, player: Node2D) -> void:
 
 var _remaining := 0
 
+const BULLET_ORANGE := preload("res://audio/bullet_orange.wav")
+const BULLET_RED := preload("res://audio/bullet_red.wav")
+const BULLET_BLUE := preload("res://audio/bullet_blue.wav")
+const BULLET_GREEN := preload("res://audio/bullet_green.wav")
+
 
 func _fire(level_def: Dictionary, player: Node2D) -> void:
+	var snd_path := _bullet_sound_path(_first_shot_sheet_key(level_def))
+	if snd_path != null:
+		Sfx.play(snd_path)
 	var shared_cycle_start: bool = level_def.get("shared_cycle_start", true)
 	# -1 means "draw per shot" (no weapon currently uses that).
 	var shared_cs := randi() % 3 if shared_cycle_start else -1
@@ -105,6 +113,29 @@ func _fire_volley(volley: Dictionary, shared_cs: int, level_def: Dictionary, pla
 				offset_x *= float(i)
 			var offset := Vector2(offset_x, float(shot.get("offset_y", -160.0)))
 			ObjectPool.spawn_player_bullet(player.get_parent(), player.position + offset, cfg)
+
+
+func _first_shot_sheet_key(level_def: Dictionary) -> String:
+	var volleys: Array = level_def.get("volleys", [])
+	if volleys.is_empty():
+		return ""
+	var shots: Array = volleys[0].get("shots", [])
+	if shots.is_empty():
+		return ""
+	return str(shots[0].get("sheet", ""))
+
+
+func _bullet_sound_path(sheet_key: String) -> AudioStream:
+	var key := str(sheet_key)
+	if key.begins_with("ORANGE"):
+		return BULLET_ORANGE
+	if key.begins_with("RED"):
+		return BULLET_RED
+	if key.begins_with("BLUE"):
+		return BULLET_BLUE
+	if key.begins_with("GREEN"):
+		return BULLET_GREEN
+	return null
 
 
 static func _pick(choices: Dictionary, key: String) -> float:

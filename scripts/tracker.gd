@@ -6,6 +6,7 @@ const FIRE_INTERVAL := 2.0
 const TRACKER_TEX_1 := preload("res://sprites/tracker/tracker1.png")
 const TRACKER_TEX_2 := preload("res://sprites/tracker/tracker2.png")
 const CLIP_SHADER := preload("res://shaders/tracker_clip.gdshader")
+const HIT_3 := preload("res://audio/enemy_hit_3.wav")
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var fire_sprite: Sprite2D = $Sprite2D/TrackerFire
@@ -193,6 +194,7 @@ func _trigger_muzzle_flash() -> void:
 func _apply_hit_feedback() -> void:
 	super._apply_hit_feedback()
 	_trigger_muzzle_flash()
+	Sfx.play(HIT_3)
 
 
 func _on_killed() -> void:
@@ -205,6 +207,7 @@ func _on_killed() -> void:
 		_sprite_width * 0.5 + _move_offset.x,
 		_sprite_height * 0.5 + _move_offset.y
 	)
+	Sfx.play(EXPLOSION_1)
 	ObjectPool.spawn_explosion(get_parent(), explosion_center, 0.8)
 	queue_free()
 

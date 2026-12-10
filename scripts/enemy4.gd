@@ -3,6 +3,7 @@ extends "res://scripts/enemy_base.gd"
 const SPEED := 400.0
 const HITS_TO_KILL := 3
 const ROTATION_SPEED := 180.0  # Degrees per second — faster to switch diagonals
+const HIT_4 := preload("res://audio/enemy_hit_4.wav")
 
 static var _shared_shape: RectangleShape2D
 
@@ -84,6 +85,7 @@ func _on_bullet_hit(bullet: Area2D) -> void:
 	var damage := 2 if bullet.get("_double_damage") == true else 1
 	ObjectPool.release_player_bullet(bullet)
 	hits_remaining -= damage
+	Sfx.play(HIT_4)
 	
 	# Use centralized helper for hit flash (visibility blink to reveal un-camouflaged texture)
 	if sprite:

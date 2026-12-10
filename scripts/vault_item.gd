@@ -14,6 +14,7 @@ const TRAIL_MAX_POINTS := 8
 const FRAME_SIZE := Vector2(92, 92)
 const REGION_DEFAULT := Rect2(0, 0, 92, 92)
 const VAULT_SHEET := preload("res://sprites/vault/vaultitem_sheet.png")
+const VAULTITEM := preload("res://audio/vault_item.wav")
 # Region x-offsets per color-pair index (matches COLOR_PAIRS order)
 const REGION_X_PAIRS: Array = [
 	[92, 184],   # pair 0: yellow, white
@@ -88,6 +89,7 @@ func _on_area_entered(_area: Area2D) -> void:
 		return
 	if Player.instance:
 		Player.instance.apply_bullet_color(_displayed_pair_index)
+	Sfx.play(VAULTITEM)
 	queue_free()
 
 

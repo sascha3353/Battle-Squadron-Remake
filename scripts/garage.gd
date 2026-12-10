@@ -45,6 +45,8 @@ static var _way_textures: Dictionary = {
 const CLIP_SHADER := preload("res://shaders/tracker_clip.gdshader")
 const TANK_SCENE := preload("res://scenes/tank.tscn")
 const ROOF_SLIDE_DURATION := 1.0
+const EXPLOSION_2 := preload("res://audio/explosion_2.wav")
+const HIT_1 := preload("res://audio/enemy_hit_1.wav")
 const ROOF_TO_TANK_DELAY := 0.25  # seconds waiting after the roof slide before the tank rises
 
 # The tank itself lives in tank.gd/tank.tscn (deployed after the roof slide).
@@ -402,6 +404,7 @@ func _apply_zone_hit(area: Area2D, zone: int) -> void:
 	# Double hit flash: 2 full on/off cycles
 	var hit_sprite := _hit_sprite_1 if zone == 1 else _hit_sprite_2
 	HitFlashHelper.flash_visible(hit_sprite, HIT_FLASH_TOGGLES, HIT_FLASH_INTERVAL)
+	Sfx.play(HIT_1)
 
 	var hits := _lower_hits if zone == 1 else _upper_hits
 	hits += 1
@@ -443,6 +446,7 @@ func _spawn_explosion_at_zone(zone: String) -> void:
 	else:
 		local_pos.y = _body_offset_y + (HIT2_OFFSET_FROM_TOP + HIT_TEXTURE_2.get_size().y * 0.5 - 10.0) * sprite.scale.y
 
+	Sfx.play(EXPLOSION_2)
 	ObjectPool.spawn_explosion(self, local_pos, 1.0)
 
 

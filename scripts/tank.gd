@@ -15,6 +15,7 @@ const TANK_ANIM_INTERVAL := 0.15
 const TANK_CROSSFADE_DURATION := 0.15
 const TANK_VISUAL_WIDTH := 179.0    # Width of the tank texture (scaled)
 const TANK_CENTER_OFFSET := 89.5    # Center of the tank within the 179px texture
+const HIT_1 := preload("res://audio/enemy_hit_1.wav")
 
 @onready var sprite_back: Sprite2D = $Sprite2D
 @onready var sprite_front: Sprite2D = $SpriteFront
@@ -114,6 +115,7 @@ func _apply_hit_feedback() -> void:
 	# Parity with the garage-era tank: every bullet hit counts as exactly one
 	# damage (no double-damage bonus), flashing the sprite directly.
 	HitFlashHelper.flash(sprite_back, 2)
+	Sfx.play(HIT_1)
 
 
 func _on_killed() -> void:
@@ -131,6 +133,7 @@ func _on_killed() -> void:
 	# Spawn the explosion centered on the tank texture, then hide the tank
 	# (it stays part of the garage structure — no queue_free).
 	var explosion_center := TANK_TEX_1.get_size() * _sprite_scale * 0.5
+	Sfx.play(EXPLOSION_1)
 	ObjectPool.spawn_explosion(self, explosion_center, 0.7)
 	sprite_back.visible = false
 	sprite_front.visible = false

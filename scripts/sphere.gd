@@ -17,6 +17,8 @@ const HIT_OVERLAY_DURATION := 0.25
 const HIT_OVERLAY_OFFSET := Vector2(34.0, 80.0)  # right-bottom offset in pixels
 
 const DESTROY_OVERLAY_TEXTURE := preload("res://sprites/sphere/sphere_destroy.png")
+const EXPLOSION_2 := preload("res://audio/explosion_2.wav")
+const HIT_3 := preload("res://audio/enemy_hit_3.wav")
 const DESTROY_OVERLAY_DURATION := 1.0  # unused, kept for clarity
 const DESTROY_OVERLAY_OFFSET := Vector2(-34.0, -28.0)  # left-up offset
 const DESTROY_FADE_DURATION := 0.5  # seconds to fade in the destroy overlay
@@ -120,6 +122,7 @@ func _apply_hit_feedback() -> void:
 
 	_blinking = false
 	_blink_timer = 0.0
+	Sfx.play(HIT_3)
 
 
 func _on_killed() -> void:
@@ -133,6 +136,7 @@ func _on_killed() -> void:
 		sprite.texture.get_size().x * sprite.scale.x * 0.5,
 		sprite.texture.get_size().y * sprite.scale.y * 0.5
 	)
+	Sfx.play(EXPLOSION_2)
 	ObjectPool.spawn_explosion(self, explosion_center, 0.6)
 
 	set_deferred("monitorable", false)

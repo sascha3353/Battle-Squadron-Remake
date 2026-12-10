@@ -15,6 +15,7 @@ const X_ACCEL := 200.0
 var xpos: float = -1.0
 
 const VAULT_ITEM_SCENE := preload("res://scenes/vault_item.tscn")
+const HIT_1 := preload("res://audio/enemy_hit_1.wav")
 
 const DIRECTIONS: Array[Vector2] = [
 	Vector2(-0.70710678, 0.70710678),  # down-left (normalized)
@@ -197,6 +198,11 @@ func _apply_flash_color(_flash: bool) -> void:
 	pass  # Vault uses its own damage texture progression instead of tint flash.
 
 
+func _apply_hit_feedback() -> void:
+	super._apply_hit_feedback()
+	Sfx.play(HIT_1)
+
+
 func _on_player_collision() -> void:
 	pass  # Vault is intentionally invulnerable to player contact — suppress base class kill.
 
@@ -217,6 +223,7 @@ func _on_killed() -> void:
 	# synced to the vault each frame so the explosion "rides along" while the
 	# worldmap scrolls.
 	_fade_timer = FADE_DURATION
+	Sfx.play(EXPLOSION_1)
 	_fade_explosion = ObjectPool.spawn_explosion(get_parent(), position, 0.6)
 	var explosion_dur: float = _fade_explosion.animation_duration()
 	var info_timer := get_tree().create_timer(explosion_dur, false)

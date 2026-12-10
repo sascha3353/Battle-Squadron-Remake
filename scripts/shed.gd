@@ -8,6 +8,8 @@ const HITS_TO_KILL := 5
 const DESTROYED_TEXTURE := preload("res://sprites/shed/shed_destroyed.png")
 const HIT_TEXTURE := preload("res://sprites/shed/shed_hit.png")
 const CROSSFADE_SHADER := preload("res://shaders/crossfade.gdshader")
+const HIT_1 := preload("res://audio/enemy_hit_1.wav")
+const EXPLOSION_2 := preload("res://audio/explosion_2.wav")
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -54,6 +56,7 @@ func _process(delta: float) -> void:
 func _apply_hit_feedback() -> void:
 	# Show hit texture instead of green flash (2 full cycles, matching turret behavior)
 	HitFlashHelper.flash_texture(sprite, HIT_TEXTURE, _normal_texture, 4, 0.06)
+	Sfx.play(HIT_1)
 
 
 func _on_killed() -> void:
@@ -70,6 +73,7 @@ func _on_killed() -> void:
 		sprite.texture.get_size().x * sprite.scale.x * 0.5,
 		sprite.texture.get_size().y * sprite.scale.y * 0.25
 	)
+	Sfx.play(EXPLOSION_2)
 	ObjectPool.spawn_explosion(self, explosion_center, 0.7)
 
 	set_deferred("monitorable", false)

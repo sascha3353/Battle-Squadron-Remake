@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://72adrk7ifj07"
-path="res://.godot/imported/vaultitem.wav-18eface78598054929d20023dd9b2cde.sample"
+uid="uid://c1lb6b47py17a"
+path="res://.godot/imported/vault_item.wav-783c4f687136e6c69a59fd637453fbad.sample"
 
 [deps]
 
-source_file="res://audio/vaultitem.wav"
-dest_files=["res://.godot/imported/vaultitem.wav-18eface78598054929d20023dd9b2cde.sample"]
+source_file="res://audio/vault_item.wav"
+dest_files=["res://.godot/imported/vault_item.wav-783c4f687136e6c69a59fd637453fbad.sample"]
 
 [params]
 

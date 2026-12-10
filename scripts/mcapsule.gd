@@ -13,6 +13,7 @@ const TRAIL_MAX_POINTS := 8
 
 const TEXTURE_1 := preload("res://sprites/mcapsule/mcapsule1.png")
 const TEXTURE_2 := preload("res://sprites/mcapsule/mcapsule2.png")
+const MCAPSULE := preload("res://audio/mcapsule.wav")
 
 var _direction: int = 0
 var _velocity: float = 0.0
@@ -66,6 +67,7 @@ func _ready() -> void:
 func _on_area_entered(_area: Area2D) -> void:
 	if Player.instance:
 		InfoLabel.show_info("NOVA SMART BOMB MISSILE")
+	Sfx.play(MCAPSULE)
 	GameBus.mcapsule_collected.emit()
 	queue_free()
 

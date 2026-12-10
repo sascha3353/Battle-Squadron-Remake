@@ -27,6 +27,7 @@ const SHEET := preload("res://sprites/enemies/enemy1_sheet.png")
 ## Debug: print every tilt-stage change to the Output panel (F6 gameplay, not the tilt tester).
 const DEBUG_TILT := false
 const DEBUG_TILT_NAMES := ["NEUTRAL", "L1", "L2", "L3", "R1", "R2", "R3"]
+const HIT_1 := preload("res://audio/enemy_hit_1.wav")
 
 ## If set to a positive value, overrides the random spawn x-position.
 var xpos: float = -1.0
@@ -166,7 +167,9 @@ func _update_tilt_sprite(delta: float) -> void:
 		_current_region = target_region
 
 
-
+func _apply_hit_feedback() -> void:
+	super._apply_hit_feedback()
+	Sfx.play(HIT_1)
 
 
 func _fire_bullet() -> void:

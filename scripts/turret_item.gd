@@ -12,6 +12,7 @@ const CROSSFADE_DURATION := 0.25
 
 const TEXTURE_1 := preload("res://sprites/turret/turret_item1.png")
 const TEXTURE_2 := preload("res://sprites/turret/turret_item2.png")
+const HIT_2 := preload("res://audio/enemy_hit_2.wav")
 
 @onready var sprite_back: Sprite2D = $SpriteBack
 @onready var sprite_front: Sprite2D = $SpriteFront
@@ -50,6 +51,7 @@ func _ready() -> void:
 
 
 func _on_area_entered(_area: Area2D) -> void:
+	Sfx.play(HIT_2)
 	queue_free()
 
 
