@@ -30,6 +30,7 @@ Some of this work is also based on these projects:
 | V           | Spawn vault at x=1400 (debug)  |
 | F           | Spawn enemy4 (debug)           |
 | C           | Toggle enemy collision explosion on/off (debug) |
+| M           | Toggle mute/unmute of all game audio (debug) |
 | X           | Spawn player explosion / fade out (debug)   |
 | F3          | Toggle DevHUD visibility (debug)             |
 | + / −       | Adjust worldmap scroll speed ±100 px/s (debug) |

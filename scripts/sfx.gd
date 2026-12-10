@@ -7,6 +7,7 @@ const MASTER_VOLUME := 0.5
 
 var _players: Array[AudioStreamPlayer] = []
 var _cache: Dictionary = {}
+var _muted := false
 
 
 func _ready() -> void:
@@ -67,3 +68,15 @@ func play_random_pitch(path: String, spread := 0.1) -> void:
 func set_volume(linear: float) -> void:
 	var idx := AudioServer.get_bus_index(BUS_NAME)
 	AudioServer.set_bus_volume_db(idx, linear_to_db(linear))
+
+
+func is_muted() -> bool:
+	return _muted
+
+
+func set_muted(muted: bool) -> void:
+	_muted = muted
+	var idx := AudioServer.get_bus_index(BUS_NAME)
+	AudioServer.set_bus_mute(idx, muted)
+	if not muted:
+		set_volume(MASTER_VOLUME)

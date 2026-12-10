@@ -5,6 +5,7 @@ static var instance: Player = null
 
 const SPEED_X := 1500.0
 const INTRO_SPEED_Y := 600.0
+const INTRO_TARGET_Y := 1200.0
 const SPEED_Y := 1125.0
 const ACCEL_X := 20000.0
 const PAUSE_KEY := KEY_P
@@ -92,8 +93,7 @@ func _start_intro() -> void:
 		ScreenBounds.visible_center_x(),
 		screen_size.y + _sprite_height
 	)
-	# Target is 500px up from the normal bottom position
-	_intro_target_y = screen_size.y - _sprite_height / 2.0 - 500.0
+	_intro_target_y = INTRO_TARGET_Y
 
 
 func _exit_tree() -> void:
@@ -229,6 +229,9 @@ func _input(event: InputEvent) -> void:
 				EnemyBase.collision_explosions_disabled = not EnemyBase.collision_explosions_disabled
 				var state := "ENEMY COLLISION: OFF" if EnemyBase.collision_explosions_disabled else "ENEMY COLLISION: ON"
 				InfoLabel.show_info(state)
+			KEY_M:
+				Sfx.set_muted(not Sfx.is_muted())
+				InfoLabel.show_info("AUDIO MUTED" if Sfx.is_muted() else "AUDIO UNMUTED")
 			KEY_X:
 				# Debug: trigger a player-sheet explosion on the player sprite, then fade out.
 				Sfx.play(PLAYER_DEATH)
