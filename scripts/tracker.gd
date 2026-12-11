@@ -31,6 +31,7 @@ var _at_destination: bool = false
 
 var _stopat: float = 0.0
 var _stopat_reached: bool = false
+var _nohide: bool = false
 var _pausing: bool = false
 var _pause_timer: float = 0.0
 const PAUSE_DURATION := 1.0
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_disty = get_meta("disty", 0.0)
 	_distx = get_meta("distx", 0.0)
 	_stopat = get_meta("stopat", 0.0)
+	_nohide = get_meta("nohide", false)
 	# _disty/_distx never change after _ready, so cache the derived constants
 	# instead of recomputing them every frame while moving.
 	# Travel speed: total path length (diagonal if both axes are set) over 4 s.
@@ -66,7 +68,7 @@ func _ready() -> void:
 	_clip_material.set_shader_parameter("sprite_size", sprite_size)
 	_clip_material.set_shader_parameter("move_offset_y", 0.0)
 	_clip_material.set_shader_parameter("clip_enabled", true)
-	_clip_material.set_shader_parameter("clip_at_dest", true)
+	_clip_material.set_shader_parameter("clip_at_dest", not _nohide)
 	_clip_material.set_shader_parameter("dest_offset_x", _distx)
 	_clip_material.set_shader_parameter("dest_offset_y", _disty)
 	sprite.material = _clip_material
@@ -126,8 +128,9 @@ func _process(delta: float) -> void:
 				_update_visual_offset()
 		else:
 			_at_destination = true
-			sprite.visible = false
-			collision_shape.disabled = true
+			if not _nohide:
+				sprite.visible = false
+				collision_shape.disabled = true
 			_clip_material.set_shader_parameter("clip_enabled", false)
 			_clip_material.set_shader_parameter("clip_at_dest", false)
 

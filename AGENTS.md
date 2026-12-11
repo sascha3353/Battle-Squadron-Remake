@@ -131,7 +131,7 @@ Autoloads: `ScreenBounds`, `ObjectPool`, `GameBus`, `BulletConfig`, `HitFlashHel
 - Initial worldmap offset is read from `initial_offset` in `data/positions.json` (4000)
 - Destroyed objects tracked by slot key, never respawn
 - Garages have `rooftime` (0-1), `sprite_variant` (`garage0`–`garage5`; `garage0` is decorative — no roof/tank/hitboxes), `transition` flags
-- Trackers have `movetime` (fraction of screen height scrolled before the move starts), `disty`/`distx`, `stopat` metadata (`move_started` is runtime-only)
+- Trackers have `movetime` (fraction of screen height scrolled before the move starts), `disty`/`distx`, `stopat` and optional `nohide` (disables the end-of-move clip/hide) metadata (`move_started` is runtime-only)
 
 ## Important Classes & Inheritance
 ```

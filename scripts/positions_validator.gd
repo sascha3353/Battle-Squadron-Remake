@@ -9,9 +9,10 @@ const GARAGE_VARIANTS := ["garage0", "garage1", "garage2", "garage3", "garage4",
 
 ## Validates the parsed JSON and fills out_objects with normalized entries:
 ##   { tile: int, pos: Vector2, transition: bool, type: String, variant: String,
-##     rooftime: float, disty: float, distx: float, movetime: float, stopat: float }
+##     rooftime: float, disty: float, distx: float, movetime: float, stopat: float,
+##     nohide: bool }
 ## variant is "" for non-garage objects; rooftime/disty/distx/movetime/stopat
-## are 0 where not applicable. tile_count = number of discovered worldmap tiles.
+## are 0 where not applicable; nohide disables the tracker's end-of-move clip.
 ## Returns all problems found as an Array[String] (empty = valid). Collects
 ## every problem in one pass instead of failing at the first one.
 static func validate_and_normalize(data: Variant, tile_count: int, out_objects: Array) -> Array:
@@ -88,6 +89,7 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 		var distx := 0.0
 		var movetime := 0.0
 		var stopat := 0.0
+		var nohide := false
 		if is_garage and sprite != "garage0":
 			# rooftime (optional; fraction of screen height scrolled before the roof slides)
 			if entry.has("rooftime"):
@@ -126,6 +128,12 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 					problems.append("%s: 'stopat' must be a number in (0-1]" % label)
 					continue
 				stopat = float(entry["stopat"])
+		# nohide (optional bool; disables the tracker's end-of-move clip/hide)
+		if entry.has("nohide"):
+			if not (entry["nohide"] is bool):
+				problems.append("%s: 'nohide' must be true or false" % label)
+				continue
+			nohide = entry["nohide"]
 
 		out_objects.append({
 			"tile": tile_idx,
@@ -138,6 +146,7 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 			"distx": distx,
 			"movetime": movetime,
 			"stopat": stopat,
+			"nohide": nohide,
 		})
 	return problems
 
