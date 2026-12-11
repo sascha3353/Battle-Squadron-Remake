@@ -280,7 +280,7 @@ func _tracker_spawn_meta(node: Area2D, entry: Dictionary) -> void:
 	node.set_meta("distx", entry.get("distx", 0.0))
 	node.set_meta("movetime", entry.get("movetime", 0.0))
 	node.set_meta("stopat", entry.get("stopat", 0.0))
-	node.set_meta("nohide", entry.get("nohide", false))
+	node.set_meta("nohide", entry.get("nohide", ""))
 	node.set_meta("return", entry.get("return", false))
 
 

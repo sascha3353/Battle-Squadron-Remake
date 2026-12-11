@@ -10,9 +10,10 @@ const GARAGE_VARIANTS := ["garage0", "garage1", "garage2", "garage3", "garage4",
 ## Validates the parsed JSON and fills out_objects with normalized entries:
 ##   { tile: int, pos: Vector2, transition: bool, type: String, variant: String,
 ##     rooftime: float, disty: float, distx: float, movetime: float, stopat: float,
-##     nohide: bool, return: bool }
+##     nohide: String, return: bool }
 ## variant is "" for non-garage objects; rooftime/disty/distx/movetime/stopat
-## are 0 where not applicable; nohide disables the tracker's end-of-move clip,
+## are 0 where not applicable; nohide is one of "start", "destination", "end"
+## (disables the tracker's clip/hide at start, destination or end of the move);
 ## return makes the tracker move back to its origin after reaching its destination.
 ## Returns all problems found as an Array[String] (empty = valid). Collects
 ## every problem in one pass instead of failing at the first one.
@@ -90,7 +91,7 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 		var distx := 0.0
 		var movetime := 0.0
 		var stopat := 0.0
-		var nohide := false
+		var nohide := ""
 		var return_: bool = false
 		if is_garage and sprite != "garage0":
 			# rooftime (optional; fraction of screen height scrolled before the roof slides)
@@ -130,12 +131,17 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 					problems.append("%s: 'stopat' must be a number in (0-1]" % label)
 					continue
 				stopat = float(entry["stopat"])
-		# nohide (optional bool; disables the tracker's end-of-move clip/hide)
+		# nohide (optional string; "start", "destination" or "end" disables the
+		# tracker's clip/hide at start, destination or end of the move)
 		if entry.has("nohide"):
-			if not (entry["nohide"] is bool):
-				problems.append("%s: 'nohide' must be true or false" % label)
+			if not (entry["nohide"] is String):
+				problems.append("%s: 'nohide' must be 'start', 'destination' or 'end'" % label)
 				continue
-			nohide = entry["nohide"]
+			var nh := str(entry["nohide"])
+			if nh != "" and nh != "start" and nh != "destination" and nh != "end":
+				problems.append("%s: 'nohide' must be 'start', 'destination' or 'end'" % label)
+				continue
+			nohide = nh
 		# return (optional bool; tracker moves back to its origin after
 		# reaching its destination)
 		if entry.has("return"):

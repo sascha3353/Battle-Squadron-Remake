@@ -78,8 +78,8 @@ func _ready() -> void:
 	_clip_material.shader = CLIP_SHADER
 	_clip_material.set_shader_parameter("sprite_size", sprite_size)
 	_clip_material.set_shader_parameter("move_offset_y", 0.0)
-	_clip_material.set_shader_parameter("clip_enabled", true)
-	_clip_material.set_shader_parameter("clip_at_dest", not _nohide)
+	_clip_material.set_shader_parameter("clip_enabled", not _nohide.has_substring("start"))
+	_clip_material.set_shader_parameter("clip_at_dest", not _nohide.has_substring("destination"))
 	_clip_material.set_shader_parameter("dest_offset_x", _distx)
 	_clip_material.set_shader_parameter("dest_offset_y", _disty)
 	sprite.material = _clip_material
@@ -147,9 +147,20 @@ func _process(delta: float) -> void:
 			elif _return and not _returning:
 				_return_waiting = true
 				_return_wait_timer = RETURN_WAIT_DURATION
-			else:
+				_clip_material.set_shader_parameter("clip_enabled", false)
+				_clip_material.set_shader_parameter("clip_at_dest", false)
+			elif _returning:
+				# Arrived back at origin.
 				_at_destination = true
-				if not _nohide:
+				if not _nohide.has_substring("end"):
+					sprite.visible = false
+					collision_shape.disabled = true
+				_clip_material.set_shader_parameter("clip_enabled", false)
+				_clip_material.set_shader_parameter("clip_at_dest", false)
+			else:
+				# Arrived at destination.
+				_at_destination = true
+				if not _nohide.has_substring("destination"):
 					sprite.visible = false
 					collision_shape.disabled = true
 				_clip_material.set_shader_parameter("clip_enabled", false)
