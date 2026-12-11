@@ -146,19 +146,25 @@ func _process(delta: float) -> void:
 					_return_waiting = false
 					_returning = true
 					_target_offset = Vector2.ZERO  # head back to the spawn footprint
-					_clip_material.set_shader_parameter("clip_enabled", _hide_start)
+					# reappear for return journey: no clipping at all
+					sprite.visible = true
+					collision_shape.disabled = false
+					_clip_material.set_shader_parameter("clip_enabled", false)
+					_clip_material.set_shader_parameter("clip_at_dest", false)
 			elif _return and not _returning:
 				_return_waiting = true
 				_return_wait_timer = RETURN_WAIT_DURATION
-				_clip_material.set_shader_parameter("clip_enabled", false)
-				_clip_material.set_shader_parameter("clip_at_dest", false)
+				# stay hidden at destination during the wait
+				sprite.visible = false
+				collision_shape.disabled = true
 			elif _returning:
 				# Arrived back at origin.
 				_at_destination = true
 				if _hide_end:
 					sprite.visible = false
 					collision_shape.disabled = true
-				_clip_material.set_shader_parameter("clip_enabled", false)
+				# reverse clipping: origin-footprint clip hides tracker as it arrives
+				_clip_material.set_shader_parameter("clip_enabled", _hide_start)
 				_clip_material.set_shader_parameter("clip_at_dest", false)
 			else:
 				# Arrived at destination.
@@ -166,8 +172,9 @@ func _process(delta: float) -> void:
 				if _hide_end:
 					sprite.visible = false
 					collision_shape.disabled = true
+				# keep destination clipping active during wait
 				_clip_material.set_shader_parameter("clip_enabled", false)
-				_clip_material.set_shader_parameter("clip_at_dest", false)
+				_clip_material.set_shader_parameter("clip_at_dest", _hide_end)
 
 	if _alt_texture_timer > 0.0:
 		_alt_texture_timer -= delta
