@@ -10,11 +10,12 @@ const GARAGE_VARIANTS := ["garage0", "garage1", "garage2", "garage3", "garage4",
 ## Validates the parsed JSON and fills out_objects with normalized entries:
 ##   { tile: int, pos: Vector2, transition: bool, type: String, variant: String,
 ##     rooftime: float, disty: float, distx: float, movetime: float, stopat: float,
-##     hide_start: bool, hide_end: bool, return: bool }
+##     hide_at_start: bool, hide_at_dest: bool, return: bool }
 ## variant is "" for non-garage objects; rooftime/disty/distx/movetime/stopat
-## are 0 where not applicable; hide_start hides the tracker at entry (reveals
-## via clip as it moves out of origin); hide_end hides the tracker at the end
-## of the move (destination, or origin when returning); both default true.
+## are 0 where not applicable; hide_at_start hides the tracker at entry (reveals
+## via clip as it moves out of origin; also clips as it approaches origin on
+## return); hide_at_dest hides the tracker via clip at its destination (turning
+## point); both default true.
 ## Returns all problems found as an Array[String] (empty = valid). Collects
 ## every problem in one pass instead of failing at the first one.
 static func validate_and_normalize(data: Variant, tile_count: int, out_objects: Array) -> Array:
@@ -91,8 +92,8 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 		var distx := 0.0
 		var movetime := 0.0
 		var stopat := 0.0
-		var hide_start := true
-		var hide_end := true
+		var hide_at_start := true
+		var hide_at_dest := true
 		var return_: bool = false
 		if is_garage and sprite != "garage0":
 			# rooftime (optional; fraction of screen height scrolled before the roof slides)
@@ -132,20 +133,21 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 					problems.append("%s: 'stopat' must be a number in (0-1]" % label)
 					continue
 				stopat = float(entry["stopat"])
-		# hide_start (optional bool; tracker starts hidden and reveals via clip
-		# as it moves out of origin; also clips as it approaches origin on return)
-		if entry.has("hide_start"):
-			if not (entry["hide_start"] is bool):
-				problems.append("%s: 'hide_start' must be true or false" % label)
+		# hide_at_start (optional bool; tracker starts hidden at origin and
+		# reveals via clip as it moves out; also clips as it approaches origin
+		# on return)
+		if entry.has("hide_at_start"):
+			if not (entry["hide_at_start"] is bool):
+				problems.append("%s: 'hide_at_start' must be true or false" % label)
 				continue
-			hide_start = entry["hide_start"]
-		# hide_end (optional bool; tracker hides via clip at its final position:
-		# destination, or origin when returning)
-		if entry.has("hide_end"):
-			if not (entry["hide_end"] is bool):
-				problems.append("%s: 'hide_end' must be true or false" % label)
+			hide_at_start = entry["hide_at_start"]
+		# hide_at_dest (optional bool; tracker hides via clip at its
+		# destination / turning point)
+		if entry.has("hide_at_dest"):
+			if not (entry["hide_at_dest"] is bool):
+				problems.append("%s: 'hide_at_dest' must be true or false" % label)
 				continue
-			hide_end = entry["hide_end"]
+			hide_at_dest = entry["hide_at_dest"]
 		# return (optional bool; tracker moves back to its origin after
 		# reaching its destination)
 		if entry.has("return"):
@@ -165,8 +167,8 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 			"distx": distx,
 			"movetime": movetime,
 			"stopat": stopat,
-			"hide_start": hide_start,
-			"hide_end": hide_end,
+			"hide_at_start": hide_at_start,
+			"hide_at_dest": hide_at_dest,
 			"return": return_,
 		})
 	return problems
