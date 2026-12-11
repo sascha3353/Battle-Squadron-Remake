@@ -3,6 +3,9 @@ extends "res://scripts/enemy_base.gd"
 const HITS_TO_KILL := 5
 const FIRE_INTERVAL := 2.0
 
+# Constant travel speed regardless of path length (px/s).
+const MOVE_SPEED := 200.0
+
 const TRACKER_TEX_1 := preload("res://sprites/tracker/tracker1.png")
 const TRACKER_TEX_2 := preload("res://sprites/tracker/tracker2.png")
 const CLIP_SHADER := preload("res://shaders/tracker_clip.gdshader")
@@ -52,9 +55,9 @@ func _ready() -> void:
 	_nohide = get_meta("nohide", false)
 	# _disty/_distx never change after _ready, so cache the derived constants
 	# instead of recomputing them every frame while moving.
-	# Travel speed: total path length (diagonal if both axes are set) over 4 s.
-	var path_length := Vector2(_distx, _disty).length()
-	_move_speed = path_length / 4.0 if path_length > 0.0 else 1.0
+	# Travel speed: constant px/s regardless of path length. A longer path
+	# simply takes longer to complete; distance only affects travel time.
+	_move_speed = MOVE_SPEED
 
 	var sprite_size := sprite.texture.get_size() * sprite.scale
 	_sprite_height = sprite_size.y
