@@ -37,7 +37,7 @@ var _returning: bool = false
 var _return_waiting: bool = false
 var _return_wait_timer: float = 0.0
 const RETURN_WAIT_DURATION := 1.5
-var _nohide: bool = false
+var _nohide := ""
 var _target_offset: Vector2 = Vector2.ZERO
 var _stopat: float = 0.0
 var _stopat_reached: bool = false
@@ -58,7 +58,7 @@ func _ready() -> void:
 	_disty = get_meta("disty", 0.0)
 	_distx = get_meta("distx", 0.0)
 	_stopat = get_meta("stopat", 0.0)
-	_nohide = get_meta("nohide", false)
+	_nohide = get_meta("nohide", "")
 	_return = get_meta("return", false)
 	# _disty/_distx never change after _ready, so cache the derived constants
 	# instead of recomputing them every frame while moving.
