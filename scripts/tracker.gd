@@ -32,12 +32,15 @@ var _move_offset := Vector2.ZERO  # current displacement from the spawn footprin
 var _move_started: bool = false
 var _at_destination: bool = false
 
-var _stopat: float = 0.0
-var _stopat_reached: bool = false
 var _return: bool = false
 var _returning: bool = false
+var _return_waiting: bool = false
+var _return_wait_timer: float = 0.0
+const RETURN_WAIT_DURATION := 1.5
 var _nohide: bool = false
 var _target_offset: Vector2 = Vector2.ZERO
+var _stopat: float = 0.0
+var _stopat_reached: bool = false
 var _pausing: bool = false
 var _pause_timer: float = 0.0
 const PAUSE_DURATION := 1.0
@@ -135,9 +138,15 @@ func _process(delta: float) -> void:
 				_update_visual_offset()
 		else:
 			# Reached the current target (destination or origin on return).
-			if _return and not _returning:
-				_returning = true
-				_target_offset = Vector2.ZERO  # head back to the spawn footprint
+			if _return_waiting:
+				_return_wait_timer -= delta
+				if _return_wait_timer <= 0.0:
+					_return_waiting = false
+					_returning = true
+					_target_offset = Vector2.ZERO  # head back to the spawn footprint
+			elif _return and not _returning:
+				_return_waiting = true
+				_return_wait_timer = RETURN_WAIT_DURATION
 			else:
 				_at_destination = true
 				if not _nohide:
