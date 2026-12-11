@@ -45,27 +45,27 @@ static func _ensure_loaded() -> void:
 
 
 static func _validate_weapon(weapon: Variant) -> Dictionary:
-	var def: Dictionary = {"name": "?", "levels": []}
+	var def: Dictionary = {"name": "?", "grades": []}
 	if not (weapon is Dictionary):
 		push_error("WeaponLibrary: weapon entry is not an object")
 		return def
 	def["name"] = str(weapon.get("name", "?"))
-	var levels: Variant = weapon.get("levels", [])
-	if not (levels is Array) or levels.is_empty():
-		push_error("WeaponLibrary: weapon '%s' has no levels" % def["name"])
+	var grades: Variant = weapon.get("grades", [])
+	if not (grades is Array) or grades.is_empty():
+		push_error("WeaponLibrary: weapon '%s' has no grades" % def["name"])
 		return def
-	var expected_bullet_level := 1
-	for level in levels:
-		if not (level is Dictionary):
-			push_error("WeaponLibrary: '%s' level is not an object" % def["name"])
-			def["levels"].append({"volleys": []})
+	var expected_bullet_grade := 1
+	for grade in grades:
+		if not (grade is Dictionary):
+			push_error("WeaponLibrary: '%s' grade is not an object" % def["name"])
+			def["grades"].append({"volleys": []})
 			continue
-		if int(level.get("bullet_level", 0)) != expected_bullet_level:
-			push_error("WeaponLibrary: '%s' lists bullet_level %d where %d was expected — levels must be listed in ascending in-game order" % [
-				def["name"], int(level.get("bullet_level", 0)), expected_bullet_level])
-			return {"name": def["name"], "levels": []}
-		expected_bullet_level += 1
-		var volleys: Variant = level.get("volleys", [])
+		if int(grade.get("bullet_grade", 0)) != expected_bullet_grade:
+			push_error("WeaponLibrary: '%s' lists bullet_grade %d where %d was expected — grades must be listed in ascending in-game order" % [
+				def["name"], int(grade.get("bullet_grade", 0)), expected_bullet_grade])
+			return {"name": def["name"], "grades": []}
+		expected_bullet_grade += 1
+		var volleys: Variant = grade.get("volleys", [])
 		if not (volleys is Array):
 			push_error("WeaponLibrary: '%s' volleys is not an array" % def["name"])
 			volleys = []
@@ -82,10 +82,10 @@ static func _validate_weapon(weapon: Variant) -> Dictionary:
 					if shot.has(key) and not SHEETS.has(str(shot[key])):
 						push_error("WeaponLibrary: unknown sheet '%s' in '%s'" % [str(shot[key]), def["name"]])
 			checked.append(volley)
-		def["levels"].append({
-			"bullet_level": int(level.get("bullet_level", 0)),
-			"shared_cycle_start": level.get("shared_cycle_start", true),
-			"speed": float(level.get("speed", 0.0)),
+		def["grades"].append({
+			"bullet_grade": int(grade.get("bullet_grade", 0)),
+			"shared_cycle_start": grade.get("shared_cycle_start", true),
+			"speed": float(grade.get("speed", 0.0)),
 			"volleys": checked,
 		})
 	return def
@@ -103,17 +103,17 @@ static func weapon_name(index: int) -> String:
 	return _weapons[index]["name"]
 
 
-## Returns the level definition for weapon/level (both 0-based), or {} if out
+## Returns the grade definition for weapon/grade (both 0-based), or {} if out
 ## of range. Structure: {shared_cycle_start, speed, volleys: [{delay_ms,
 ## cycle_time_offset_ms, swerve?, shots: [...]}]}.
-static func level_def(weapon_index: int, level_index: int) -> Dictionary:
+static func grade_def(weapon_index: int, grade_index: int) -> Dictionary:
 	_ensure_loaded()
 	if weapon_index < 0 or weapon_index >= _weapons.size():
 		return {}
-	var levels: Array = _weapons[weapon_index]["levels"]
-	if level_index < 0 or level_index >= levels.size():
+	var grades: Array = _weapons[weapon_index]["grades"]
+	if grade_index < 0 or grade_index >= grades.size():
 		return {}
-	return levels[level_index]
+	return grades[grade_index]
 
 
 ## Structural validation for tests/validate_weapons.gd. Returns "" when OK.
@@ -122,10 +122,10 @@ static func validation_report() -> String:
 	if _weapons.is_empty():
 		return "no weapons loaded"
 	for wi in _weapons.size():
-		var levels: Array = _weapons[wi]["levels"]
-		if levels.size() != 5:
-			return "%s: expected 5 levels, got %d" % [_weapons[wi]["name"], levels.size()]
-		for li in levels.size():
-			if int(levels[li].get("bullet_level", 0)) != li + 1:
-				return "%s: bullet_level out of order at game level %d" % [_weapons[wi]["name"], li + 1]
+		var grades: Array = _weapons[wi]["grades"]
+		if grades.size() != 6:
+			return "%s: expected 6 grades, got %d" % [_weapons[wi]["name"], grades.size()]
+		for li in grades.size():
+			if int(grades[li].get("bullet_grade", 0)) != li + 1:
+				return "%s: bullet_grade out of order at in-game grade %d" % [_weapons[wi]["name"], li + 1]
 	return ""

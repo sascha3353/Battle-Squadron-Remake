@@ -61,7 +61,7 @@
     {"tile": 10, "sprite": "sphere", "x": 376, "y": 2157},
     {"tile": 10, "sprite": "tracker", "x": 352, "y": 2144, "movetime": 0.01, "disty": 938, "stopat": 0.35},
     {"tile": 10, "sprite": "tracker", "x": 352, "y": 2144, "movetime": 0.35, "disty": 938, "stopat": 0.35},
-    {"tile": 11, "sprite": "turret", "x": 342, "y": 2366, "transition": true},
-    {"tile": 11, "sprite": "turret", "x": 2093, "y": 2366, "transition": true}
+    {"tile": 11, "sprite": "turret", "x": 342, "y": 2560, "transition": true},
+    {"tile": 11, "sprite": "turret", "x": 2093, "y": 2560, "transition": true}
   ]
 }

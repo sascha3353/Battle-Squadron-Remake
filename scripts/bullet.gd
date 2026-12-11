@@ -64,7 +64,7 @@ func activate(pos: Vector2, cfg: BulletConfig.BulletData) -> void:
 	# ends up disabled and flies through enemies.
 	collision_shape.set_deferred("disabled", false)
 
-	# Swerve (orange level 2+)
+	# Swerve (orange grade 2+)
 	_is_swerve = cfg.swerve_phase != 0.0
 	if _is_swerve:
 		_swerve_phase = cfg.swerve_phase

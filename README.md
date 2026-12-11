@@ -15,7 +15,7 @@ Some of this work is also based on these projects:
 
 - **Weapons** — Orange Magma Wave, Red Magnetic Torps, Blue Anti-Matter Particle Beam, Green Emerald Laser. Each upgradeable in multiple stages.
 - **Enemies** — Bombers, fighters, gunships, tanks, strykers, turrets, mutants, and many others.
-- **Levels** - (tbd)
+- **Grades** - (tbd)
 - **End-Bosses** - (tbd)
 
 ## Controls
@@ -31,6 +31,7 @@ Some of this work is also based on these projects:
 | F           | Spawn enemy4 (debug)           |
 | C           | Toggle enemy collision explosion on/off (debug) |
 | M           | Toggle mute/unmute of all game audio (debug) |
+| S           | Save screenshot to ~/Downloads (debug) |
 | X           | Spawn player explosion / fade out (debug)   |
 | F3          | Toggle DevHUD visibility (debug)             |
 | + / −       | Adjust worldmap scroll speed ±100 px/s (debug) |
@@ -69,6 +70,6 @@ Detailed technical documentation lives in [`docs/`](docs/):
 |----------|----------|
 | [docs/enemies.md](docs/enemies.md) | Enemy behaviors (1–4, vault, MCapsule), spawn list schema, hit points |
 | [docs/worldmap.md](docs/worldmap.md) | Scrolling worldmap, buildings (garage/turret/shed/sphere/tracker), `positions.json` schema |
-| [docs/weapons.md](docs/weapons.md) | Weapon types & levels, volley specs, `BulletConfig`/`BulletData` reference, double damage |
+| [docs/weapons.md](docs/weapons.md) | Weapon types & grades, volley specs, `BulletConfig`/`BulletData` reference, double damage |
 | [docs/architecture.md](docs/architecture.md) | Autoloads, class inheritance, collision layers, z-index, shaders, display config |
 | [docs/development.md](docs/development.md) | Dev workflow, debug features, HUD systems, performance notes |

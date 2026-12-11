@@ -13,18 +13,18 @@ func _initialize() -> void:
 		print("[weapons] ERROR: ", report)
 		return
 
-	print("[weapons] OK: %d weapons, 5 levels each" % WeaponLibrary.weapon_count())
+	print("[weapons] OK: %d weapons, 6 grades each" % WeaponLibrary.weapon_count())
 	var expected_shots := {
-		"ORANGE MAGMA WAVE": [2, 2, 4, 4, 6],
-		"RED MAGNETIC TORPS": [4, 6, 6, 6, 6],
-		"BLUE ANTI-MATTER PARTICLE BEAM": [2, 2, 4, 5, 6],
-		"GREEN EMERALD LASER": [3, 4, 5, 6, 6],
+		"ORANGE MAGMA WAVE": [2, 2, 4, 4, 6, 6],
+		"RED MAGNETIC TORPS": [2, 4, 6, 6, 6, 6],
+		"BLUE ANTI-MATTER PARTICLE BEAM": [2, 2, 2, 4, 5, 6],
+		"GREEN EMERALD LASER": [2, 3, 4, 5, 6, 6],
 	}
 	for wi in WeaponLibrary.weapon_count():
 		var summary := []
 		var name := WeaponLibrary.weapon_name(wi)
-		for li in 5:
-			var volleys: Array = WeaponLibrary.level_def(wi, li)["volleys"]
+		for li in 6:
+			var volleys: Array = WeaponLibrary.grade_def(wi, li)["volleys"]
 			var shots := 0
 			for volley in volleys:
 				for shot in volley["shots"]:
@@ -35,7 +35,7 @@ func _initialize() -> void:
 				print("[weapons] ERROR: unknown weapon '%s' (not in expected table)" % name)
 				return
 			if shots != want[li]:
-				print("[weapons] ERROR: %s L%d: expected %d shots, got %d" % [name, li + 1, want[li], shots])
+				print("[weapons] ERROR: %s G%d: expected %d shots, got %d" % [name, li + 1, want[li], shots])
 				return
 		print("  %d %s -> %s" % [wi, name, ", ".join(summary)])
 	_exit_code = 0

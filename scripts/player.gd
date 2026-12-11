@@ -9,8 +9,8 @@ const INTRO_TARGET_Y := 1200.0
 const SPEED_Y := 1125.0
 const ACCEL_X := 20000.0
 const PAUSE_KEY := KEY_P
-# Fire interval per weapon level (0=base, 1, 2, 3, 4=max)
-const FIRE_INTERVALS: Array[float] = [0.1, 0.15, 0.2, 0.25, 0.3]
+# Fire interval per weapon grade (0=base, 1, 2, 3, 4, 5=max)
+const FIRE_INTERVALS: Array[float] = [0.1, 0.15, 0.2, 0.25, 0.3, 0.35]
 
 # Player explosion sheet: 2350x480, 11 stages of 235x480 each
 const PLAYER_EXPLOSION_SHEET := preload("res://sprites/explosion/player_explosion_sheet.png")
@@ -54,7 +54,7 @@ var _sprite_width: float = 0.0
 var _tilt_time: float = 0.0
 var _tilt_direction: float = 0.0
 var _current_pair_index: int = 0
-var _weapon_levels: Array[int] = [0, 0, 0, 0]
+var _weapon_grades: Array[int] = [0, 0, 0, 0]
 
 var _intro_active := false
 var _intro_target_y: float = 0.0
@@ -232,6 +232,8 @@ func _input(event: InputEvent) -> void:
 			KEY_M:
 				Sfx.set_muted(not Sfx.is_muted())
 				InfoLabel.show_info("AUDIO MUTED" if Sfx.is_muted() else "AUDIO UNMUTED")
+			KEY_S:
+				_take_screenshot()
 			KEY_X:
 				# Debug: trigger a player-sheet explosion on the player sprite, then fade out.
 				Sfx.play(PLAYER_DEATH)
@@ -248,60 +250,73 @@ func _input(event: InputEvent) -> void:
 
 func _fire_bullet() -> void:
 	var w := _current_pair_index
-	var def := WeaponLibrary.level_def(w, _weapon_levels[w])
+	var def := WeaponLibrary.grade_def(w, _weapon_grades[w])
 	if def.is_empty():
-		push_error("Player: missing weapon def for pair %d level %d" % [w, _weapon_levels[w]])
+		push_error("Player: missing weapon def for pair %d grade %d" % [w, _weapon_grades[w]])
 		return
 	WeaponFiring.fire(def, self)
 
 
-# Returns the fire interval based on the current weapon's level.
-# Higher level = bigger bullets = slower fire rate.
+# Returns the fire interval based on the current weapon's grade.
+# Higher grade = bigger bullets = slower fire rate.
 func _get_fire_interval() -> float:
-	var level := _weapon_levels[_current_pair_index]
-	return FIRE_INTERVALS[level]
+	var grade := _weapon_grades[_current_pair_index]
+	return FIRE_INTERVALS[grade]
 
 
-func _get_max_weapon_level() -> int:
-	var max_level := 0
-	for lvl in _weapon_levels:
-		if lvl > max_level:
-			max_level = lvl
-	return max_level
+func _get_max_weapon_grade() -> int:
+	var max_grade := 0
+	for grade in _weapon_grades:
+		if grade > max_grade:
+			max_grade = grade
+	return max_grade
 
 
 func _activate_weapon(pair_index: int) -> void:
 	_current_pair_index = pair_index
-	var level_str := ": LEVEL " + str(_weapon_levels[pair_index] + 1) if _weapon_levels[pair_index] >= 1 else ""
-	InfoLabel.show_info(WeaponLibrary.weapon_name(pair_index) + level_str)
+	var grade_str := ": GRADE " + str(_weapon_grades[pair_index] + 1) if _weapon_grades[pair_index] >= 1 else ""
+	InfoLabel.show_info(WeaponLibrary.weapon_name(pair_index) + grade_str)
 
 
 func _debug_select_weapon(pair_index: int) -> void:
 	if _current_pair_index == pair_index:
-		# Same weapon — cycle level 0→1→2→3→4→0
-		_weapon_levels[pair_index] = (_weapon_levels[pair_index] + 1) % 5
+		# Same weapon — cycle grade 0→1→2→3→4→0
+		_weapon_grades[pair_index] = (_weapon_grades[pair_index] + 1) % 6
 	else:
-		# New weapon — carry over the highest level already earned
-		if _weapon_levels[pair_index] < 1:
-			_weapon_levels[pair_index] = _get_max_weapon_level()
+		# New weapon — carry over the highest grade already earned
+		if _weapon_grades[pair_index] < 1:
+			_weapon_grades[pair_index] = _get_max_weapon_grade()
 	_activate_weapon(pair_index)
 
 
 func apply_bullet_color(pair_index: int) -> void:
 	# Called from vault_item.gd on pickup.
-	# Same color → upgrade level (max 2). Different color → switch, carrying max level.
+	# Same color → upgrade grade (max 6). Different color → switch, carrying max grade.
 	if _current_pair_index == pair_index:
-		if _weapon_levels[pair_index] < 4:
-			_weapon_levels[pair_index] += 1
+		if _weapon_grades[pair_index] < 5:
+			_weapon_grades[pair_index] += 1
 	else:
-		if _weapon_levels[pair_index] < 1:
-			_weapon_levels[pair_index] = _get_max_weapon_level()
+		if _weapon_grades[pair_index] < 1:
+			_weapon_grades[pair_index] = _get_max_weapon_grade()
 	_activate_weapon(pair_index)
 
 
 func _show_collision_status() -> void:
 	var state := "ENEMY COLLISION: OFF" if EnemyBase.collision_explosions_disabled else "ENEMY COLLISION: ON"
 	InfoLabel.show_info(state)
+
+
+func _take_screenshot() -> void:
+	var image := get_viewport().get_texture().get_image()
+	var dir := OS.get_system_dir(OS.SystemDir.SYSTEM_DIR_DOWNLOADS)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var index := 1
+	var path := dir + "/Screenshot_%02d.png" % index
+	while FileAccess.file_exists(path):
+		index += 1
+		path = dir + "/Screenshot_%02d.png" % index
+	image.save_png(path)
+	InfoLabel.show_info("SCREENSHOT SAVED")
 
 
 ## Tweens the player sprite's alpha to 0, waits 0.5 seconds, then respawns

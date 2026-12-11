@@ -2,7 +2,7 @@ extends Area2D
 
 const SPEED := 500.0
 const ACCEL := 2500.0
-const FADE_IN_DELAY := 0.5
+const FADE_IN_DELAY := 0.2
 const DEFAULT_HOLD_AFTER_FADEIN := 0.3  # reveal beat: default frame held this long after full visibility
 const FLASH_INTERVAL := 0.06   # time each texture is shown at full alpha before crossfading
 const CROSSFADE_DURATION := 0.08  # how long the crossfade between textures takes

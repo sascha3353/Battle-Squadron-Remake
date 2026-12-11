@@ -67,7 +67,7 @@ class BulletData extends RefCounted:
 	var cycle_time_offset: float = 0.0
 	var double_damage: bool = false
 
-	# Swerve (orange level 2+)
+	# Swerve (orange grade 2+)
 	var swerve_phase: float = 0.0        # -1 left, +1 right; 0 = no swerve
 	var swerve_start_offset: float = -1.0  # -1 = random
 	var swerve_amplitude: float = 0.0    # 0 = random

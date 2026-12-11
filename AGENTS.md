@@ -25,7 +25,7 @@
 ## Data Files
 - **`data/spawnlist.json`** - Scripted enemy spawn timing, types, counts, delays, and x-positions. Validated at load by `spawnlist_validator.gd` (strict: any problem disables the spawner); validate with `godot --headless -s tests/validate_spawnlist.gd`.
 - **`data/positions.json`** - Worldmap object placements per tile (`objects` array holds all object types). Validated at load by `positions_validator.gd` (strict on the schema; entry-level problems skip that entry loudly); validate with `godot --headless -s tests/validate_positions.gd`.
-- **`data/weapons.json`** - Weapon volley definitions (4 weapons × 5 levels; loaded by `weapon_library.gd`, fired by `weapon_firing.gd`). Levels carry an explicit `bullet_level` (1–5, in-game numbering) that must match their array position. Validate with `godot --headless -s tests/validate_weapons.gd`.
+- **`data/weapons.json`** - Weapon volley definitions (4 weapons × 6 grades; loaded by `weapon_library.gd`, fired by `weapon_firing.gd`). Grades carry an explicit `bullet_grade` (1–6, in-game numbering) that must match their array position. Validate with `godot --headless -s tests/validate_weapons.gd`.
 
 ## Worldmap Tiles
 - Source images in `worldmap/input/`, split into `worldmap/tile_00.png`–`tile_11.png` using `scripts/split_worldmap.py`.
@@ -46,6 +46,7 @@
 | F | Spawn enemy4 |
 | C | Toggle collision explosions |
 | M | Toggle mute/unmute of all game audio |
+| S | Save screenshot to ~/Downloads (debug) |
 | X | Spawn player explosion (debug; player then fades out and respawns) |
 | F3 | Toggle DevHUD visibility (debug) |
 | +/- | Worldmap scroll speed ±100 px/s (min 0) |
@@ -92,8 +93,8 @@
 | `dev_hud.gd` | On-screen debug stats (custom performance monitors) |
 | `enemy1_tilt.gd` | Debug SubViewport tilt tester — runnable standalone in the editor (F6) |
 | `bullet_config.gd` | Bullet sprite sheets/frame sizes; `BulletConfig.make_cycle()` / `BulletData` (autoload: `BulletConfig`) |
-| `weapon_library.gd` | Weapon/level definitions (4 weapons × 5 levels, `bullet_level` ordering must match array position) |
-| `weapon_firing.gd` | Fires a weapon level's volleys as pooled player bullets |
+| `weapon_library.gd` | Weapon/grade definitions (4 weapons × 6 grades, `bullet_grade` ordering must match array position) |
+| `weapon_firing.gd` | Fires a weapon grade's volleys as pooled player bullets |
 | `crossfade_engine.gd` | CrossfadeEngine for explosion stages and turret/shed destroyed state |
 | `spawnlist_validator.gd` | Strict spawnlist schema validation (any problem disables the spawner) |
 | `positions_validator.gd` | positions.json schema validation (entry-level problems skip that entry) |
@@ -118,8 +119,8 @@ Autoloads: `ScreenBounds`, `ObjectPool`, `GameBus`, `BulletConfig`, `HitFlashHel
 
 ## Weapon System (BulletConfig)
 - **4 weapon types**: ORANGE, RED, BLUE, GREEN
-- **5 levels each** (0-4), upgraded by collecting same-color vault item
-- Fire interval: 0.1s → 0.15s → 0.2s → 0.25s → 0.3s
+- **6 grades each** (0-5), upgraded by collecting same-color vault item
+- Fire interval: 0.1s → 0.15s → 0.2s → 0.25s → 0.3s → 0.35s
 - **Double damage** on big/orb bullets (set via `BulletData.double_damage`)
 - Sprite sheets + frame sizes are constants in `BulletConfig` (`ORANGE_SHEET`, `ORANGE_BIG_SHEET`, `ORANGE_ORB_SHEET`, `RED_SHEET`, `BLUE_SHEET`, `BLUE_BIG_SHEET`, `GREEN_MID/LEFT/RIGHT/BIG/BIGGER_SHEET` + matching `*_FRAME`); each sheet is a 3-frame strip (normal → dark → light) cycled via `region_x_cycle`
 

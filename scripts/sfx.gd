@@ -2,7 +2,7 @@ extends Node
 
 const BUS_NAME := "SFX"
 const POOL_SIZE := 16
-const MASTER_VOLUME := 0.5
+const MASTER_VOLUME := 0.25
 
 
 var _players: Array[AudioStreamPlayer] = []
