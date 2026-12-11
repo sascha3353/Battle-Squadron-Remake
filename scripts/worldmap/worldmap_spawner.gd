@@ -91,7 +91,7 @@ func load_objects(objects: Array) -> void:
 			"tracker":
 				_append_to(_tracker_positions, tile_idx, {
 					"pos": obj["pos"], "transition": obj["transition"],
-					"disty": obj["disty"], "movetime": obj["movetime"], "stopat": obj["stopat"],
+					"disty": obj["disty"], "distx": obj["distx"], "movetime": obj["movetime"], "stopat": obj["stopat"],
 				})
 			"garage":
 				_append_to(_garage_positions, tile_idx, {
