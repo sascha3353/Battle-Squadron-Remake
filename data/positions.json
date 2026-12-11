@@ -63,8 +63,8 @@
     {"tile": 10, "sprite": "tracker", "x": 352, "y": 2144, "movetime": 0.35, "disty": 906, "stopat": 0.35},
     {"tile": 11, "sprite": "turret", "x": 342, "y": 2560, "transition": true},
     {"tile": 11, "sprite": "turret", "x": 2093, "y": 2560, "transition": true},
-    {"tile": 11, "sprite": "tracker", "x": 2564, "y": 2252, "movetime": 0.1, "distx": -1800, "nohide": "end"},
-    {"tile": 11, "sprite": "tracker", "x": -4, "y": 2252, "movetime": 0.2, "distx": 480, "nohide": "end"},
-    {"tile": 11, "sprite": "tracker", "x": 2334, "y": 1900, "movetime": 0.13, "distx": -520, "return": true, "nohide": "destination"}
+    {"tile": 11, "sprite": "tracker", "x": 2564, "y": 2252, "movetime": 0.1, "distx": -1800, "nohide": "destination"},
+    {"tile": 11, "sprite": "tracker", "x": -4, "y": 2252, "movetime": 0.2, "distx": 480, "nohide": "destination"},
+    {"tile": 11, "sprite": "tracker", "x": 2334, "y": 1900, "movetime": 0.13, "distx": -520, "return": true, "nohide": "destination,end"}
   ]
 }
