@@ -37,7 +37,8 @@ var _returning: bool = false
 var _return_waiting: bool = false
 var _return_wait_timer: float = 0.0
 const RETURN_WAIT_DURATION := 1.5
-var _nohide := ""
+var _hide_start := true
+var _hide_end := true
 var _target_offset: Vector2 = Vector2.ZERO
 var _stopat: float = 0.0
 var _stopat_reached: bool = false
@@ -58,7 +59,8 @@ func _ready() -> void:
 	_disty = get_meta("disty", 0.0)
 	_distx = get_meta("distx", 0.0)
 	_stopat = get_meta("stopat", 0.0)
-	_nohide = get_meta("nohide", "")
+	_hide_start = get_meta("hide_start", true)
+	_hide_end = get_meta("hide_end", true)
 	_return = get_meta("return", false)
 	# _disty/_distx never change after _ready, so cache the derived constants
 	# instead of recomputing them every frame while moving.
@@ -78,8 +80,8 @@ func _ready() -> void:
 	_clip_material.shader = CLIP_SHADER
 	_clip_material.set_shader_parameter("sprite_size", sprite_size)
 	_clip_material.set_shader_parameter("move_offset_y", 0.0)
-	_clip_material.set_shader_parameter("clip_enabled", not _nohide.contains("start"))
-	_clip_material.set_shader_parameter("clip_at_dest", not _nohide.contains("destination"))
+	_clip_material.set_shader_parameter("clip_enabled", _hide_start)
+	_clip_material.set_shader_parameter("clip_at_dest", _hide_end)
 	_clip_material.set_shader_parameter("dest_offset_x", _distx)
 	_clip_material.set_shader_parameter("dest_offset_y", _disty)
 	sprite.material = _clip_material
@@ -144,6 +146,7 @@ func _process(delta: float) -> void:
 					_return_waiting = false
 					_returning = true
 					_target_offset = Vector2.ZERO  # head back to the spawn footprint
+					_clip_material.set_shader_parameter("clip_enabled", _hide_start)
 			elif _return and not _returning:
 				_return_waiting = true
 				_return_wait_timer = RETURN_WAIT_DURATION
@@ -152,7 +155,7 @@ func _process(delta: float) -> void:
 			elif _returning:
 				# Arrived back at origin.
 				_at_destination = true
-				if not _nohide.contains("end"):
+				if _hide_end:
 					sprite.visible = false
 					collision_shape.disabled = true
 				_clip_material.set_shader_parameter("clip_enabled", false)
@@ -160,7 +163,7 @@ func _process(delta: float) -> void:
 			else:
 				# Arrived at destination.
 				_at_destination = true
-				if not _nohide.contains("destination"):
+				if _hide_end:
 					sprite.visible = false
 					collision_shape.disabled = true
 				_clip_material.set_shader_parameter("clip_enabled", false)

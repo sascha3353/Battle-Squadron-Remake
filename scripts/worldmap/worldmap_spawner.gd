@@ -92,7 +92,8 @@ func load_objects(objects: Array) -> void:
 				_append_to(_tracker_positions, tile_idx, {
 					"pos": obj["pos"], "transition": obj["transition"],
 					"disty": obj["disty"], "distx": obj["distx"], "movetime": obj["movetime"],
-					"stopat": obj["stopat"], "nohide": obj["nohide"], "return": obj["return"],
+					"stopat": obj["stopat"], "hide_start": obj["hide_start"], "hide_end": obj["hide_end"],
+					"return": obj["return"],
 				})
 			"garage":
 				_append_to(_garage_positions, tile_idx, {
@@ -280,7 +281,8 @@ func _tracker_spawn_meta(node: Area2D, entry: Dictionary) -> void:
 	node.set_meta("distx", entry.get("distx", 0.0))
 	node.set_meta("movetime", entry.get("movetime", 0.0))
 	node.set_meta("stopat", entry.get("stopat", 0.0))
-	node.set_meta("nohide", entry.get("nohide", ""))
+	node.set_meta("hide_start", entry.get("hide_start", true))
+	node.set_meta("hide_end", entry.get("hide_end", true))
 	node.set_meta("return", entry.get("return", false))
 
 
