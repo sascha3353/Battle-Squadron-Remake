@@ -10,9 +10,10 @@ const GARAGE_VARIANTS := ["garage0", "garage1", "garage2", "garage3", "garage4",
 ## Validates the parsed JSON and fills out_objects with normalized entries:
 ##   { tile: int, pos: Vector2, transition: bool, type: String, variant: String,
 ##     rooftime: float, disty: float, distx: float, movetime: float, stopat: float,
-##     nohide: bool }
+##     nohide: bool, return: bool }
 ## variant is "" for non-garage objects; rooftime/disty/distx/movetime/stopat
-## are 0 where not applicable; nohide disables the tracker's end-of-move clip.
+## are 0 where not applicable; nohide disables the tracker's end-of-move clip,
+## return makes the tracker move back to its origin after reaching its destination.
 ## Returns all problems found as an Array[String] (empty = valid). Collects
 ## every problem in one pass instead of failing at the first one.
 static func validate_and_normalize(data: Variant, tile_count: int, out_objects: Array) -> Array:
@@ -90,6 +91,7 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 		var movetime := 0.0
 		var stopat := 0.0
 		var nohide := false
+		var return_: bool = false
 		if is_garage and sprite != "garage0":
 			# rooftime (optional; fraction of screen height scrolled before the roof slides)
 			if entry.has("rooftime"):
@@ -134,6 +136,13 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 				problems.append("%s: 'nohide' must be true or false" % label)
 				continue
 			nohide = entry["nohide"]
+		# return (optional bool; tracker moves back to its origin after
+		# reaching its destination)
+		if entry.has("return"):
+			if not (entry["return"] is bool):
+				problems.append("%s: 'return' must be true or false" % label)
+				continue
+			return_ = entry["return"]
 
 		out_objects.append({
 			"tile": tile_idx,
@@ -147,6 +156,7 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 			"movetime": movetime,
 			"stopat": stopat,
 			"nohide": nohide,
+			"return": return_,
 		})
 	return problems
 

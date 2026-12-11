@@ -34,7 +34,10 @@ var _at_destination: bool = false
 
 var _stopat: float = 0.0
 var _stopat_reached: bool = false
+var _return: bool = false
+var _returning: bool = false
 var _nohide: bool = false
+var _target_offset: Vector2 = Vector2.ZERO
 var _pausing: bool = false
 var _pause_timer: float = 0.0
 const PAUSE_DURATION := 1.0
@@ -53,11 +56,13 @@ func _ready() -> void:
 	_distx = get_meta("distx", 0.0)
 	_stopat = get_meta("stopat", 0.0)
 	_nohide = get_meta("nohide", false)
+	_return = get_meta("return", false)
 	# _disty/_distx never change after _ready, so cache the derived constants
 	# instead of recomputing them every frame while moving.
 	# Travel speed: constant px/s regardless of path length. A longer path
 	# simply takes longer to complete; distance only affects travel time.
 	_move_speed = MOVE_SPEED
+	_target_offset = Vector2(_distx, _disty)
 
 	var sprite_size := sprite.texture.get_size() * sprite.scale
 	_sprite_height = sprite_size.y
@@ -103,11 +108,10 @@ func _process(delta: float) -> void:
 		if _move_started:
 			collision_shape.disabled = false
 
-	var target_offset := Vector2(_distx, _disty)
-	var path_length := target_offset.length()
+	var path_length := _target_offset.length()
 
 	if _move_started and not _at_destination:
-		if not is_equal_approx(_move_offset.distance_to(target_offset), 0.0):
+		if not is_equal_approx(_move_offset.distance_to(_target_offset), 0.0):
 			var should_move := true
 			if _stopat > 0.0 and not _stopat_reached:
 				# Progress = distance already traveled from the spawn footprint
@@ -127,15 +131,20 @@ func _process(delta: float) -> void:
 
 			if should_move:
 				var step: float = _move_speed * delta
-				_move_offset = _move_offset.move_toward(target_offset, step)
+				_move_offset = _move_offset.move_toward(_target_offset, step)
 				_update_visual_offset()
 		else:
-			_at_destination = true
-			if not _nohide:
-				sprite.visible = false
-				collision_shape.disabled = true
-			_clip_material.set_shader_parameter("clip_enabled", false)
-			_clip_material.set_shader_parameter("clip_at_dest", false)
+			# Reached the current target (destination or origin on return).
+			if _return and not _returning:
+				_returning = true
+				_target_offset = Vector2.ZERO  # head back to the spawn footprint
+			else:
+				_at_destination = true
+				if not _nohide:
+					sprite.visible = false
+					collision_shape.disabled = true
+				_clip_material.set_shader_parameter("clip_enabled", false)
+				_clip_material.set_shader_parameter("clip_at_dest", false)
 
 	if _alt_texture_timer > 0.0:
 		_alt_texture_timer -= delta
@@ -144,7 +153,7 @@ func _process(delta: float) -> void:
 			_alt_texture_timer = 0.0
 
 	var player := Player.instance
-	var is_deployed := _move_started and not _at_destination and sprite.visible
+	var is_deployed := _move_started and not _returning and not _at_destination and sprite.visible
 	if is_deployed and visibility_ratio > 0.0 and is_instance_valid(player) and GameBus.enemy_spawning_enabled:
 		if not _has_entered_screen:
 			_has_entered_screen = true
