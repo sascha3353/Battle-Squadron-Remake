@@ -1,7 +1,6 @@
 # AGENTS.md
 
 ## Testing notes
-- Do NOT run any tests or Godot checks — the user runs testing themselves.
 - No global test suite provided.
 
 ## Detailed Docs
