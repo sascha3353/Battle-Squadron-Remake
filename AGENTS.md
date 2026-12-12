@@ -1,6 +1,7 @@
 # AGENTS.md
 
 ## Testing notes
+- Do not push to github until asked by user.
 - No global test suite provided.
 
 ## Detailed Docs
