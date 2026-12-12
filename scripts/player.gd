@@ -291,13 +291,15 @@ func _debug_select_weapon(pair_index: int) -> void:
 
 func apply_bullet_color(pair_index: int) -> void:
 	# Called from vault_item.gd on pickup.
-	# Same color → upgrade grade (max 6). Different color → switch, carrying max grade.
+	# Same color → upgrade grade (max 6). Different color → switch, carrying max grade, then upgrade.
 	if _current_pair_index == pair_index:
 		if _weapon_grades[pair_index] < 5:
 			_weapon_grades[pair_index] += 1
 	else:
 		if _weapon_grades[pair_index] < 1:
 			_weapon_grades[pair_index] = _get_max_weapon_grade()
+		if _weapon_grades[pair_index] < 5:
+			_weapon_grades[pair_index] += 1
 	_activate_weapon(pair_index)
 
 

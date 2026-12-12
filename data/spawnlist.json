@@ -1,6 +1,7 @@
 {
   "initial_delay": 2.0,
   "start_at": 0,
+  "_note": "initial_delay = seconds before first entry activates. start_at = index of first entry to spawn from (debug). entries = array of spawn groups. Each entry: time = seconds after initial_delay when group starts (ignored if ypos present); ypos = absolute worldmap scroll position (px from top of map) for position-driven spawning; type = enemy1/enemy2/enemy3/enemy4/vault; count = how many to spawn; delay_each = seconds between each spawn; direction = left/right (enemy2 only); xpos = array of exact x-positions (omitted = random). Entries with ypos spawn when scroll_y reaches ypos; entries without spawn on timer.",
   "entries": [
     {"time": 0.0, "type": "enemy1", "count": 3, "delay_each": 2.0, "xpos": [100, 2300, 800]},
     {"time": 6.0, "type": "enemy2", "count": 4, "delay_each": 0.15, "direction": "right"},
