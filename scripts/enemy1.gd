@@ -1,8 +1,8 @@
 extends "res://scripts/enemy_base.gd"
 
-const SPEED := 360.0
+const SPEED := 320.0
 const X_SPEED_BASE := 150.0
-const X_SPEED_MAX := 400.0
+const X_SPEED_MAX := 360.0
 const HITS_TO_KILL := 3
 
 # Tilt animation — sprite sheet regions (enemy1_sheet.png, 235×187 per frame)

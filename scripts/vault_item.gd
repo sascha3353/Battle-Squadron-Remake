@@ -9,18 +9,18 @@ const CROSSFADE_DURATION := 0.08  # how long the crossfade between textures take
 const DESCENT_SPEED := 30.0   # slow downward drift
 const TRAIL_MAX_POINTS := 8
 
-# Sprite sheet (vaultitem_sheet.png, 92×92 per frame)
+# Sprite sheet (vaultitem_sheet.png, 102×102 per frame)
 # Layout: [default][yellow][white][red][orange][blue][lightblue][green][lightgreen]
-const FRAME_SIZE := Vector2(92, 92)
-const REGION_DEFAULT := Rect2(0, 0, 92, 92)
+const FRAME_SIZE := Vector2(102, 102)
+const REGION_DEFAULT := Rect2(0, 0, 102, 102)
 const VAULT_SHEET := preload("res://sprites/vault/vaultitem_sheet.png")
 const VAULTITEM := preload("res://audio/vault_item.wav")
 # Region x-offsets per color-pair index (matches COLOR_PAIRS order)
 const REGION_X_PAIRS: Array = [
-	[92, 184],   # pair 0: yellow, white
-	[276, 368],  # pair 1: red, orange
-	[460, 552],  # pair 2: blue, lightblue
-	[644, 736],  # pair 3: green, lightgreen
+	[102, 204],   # pair 0: yellow, white
+	[306, 408],   # pair 1: red, orange
+	[510, 612],   # pair 2: blue, lightblue
+	[714, 816],   # pair 3: green, lightgreen
 ]
 
 var _direction: int = 0

@@ -34,8 +34,17 @@ var _enemy3_side: int = 0
 var _enemy_spawning_enabled: bool = true
 
 
+# Sibling that owns the worldmap scroll position. Position-based spawn
+# entries (tile/ypos) read scroll_y and tile height from it.
+var _worldmap: Node2D = null
+
+
 func _ready() -> void:
 	_load_spawn_list()
+
+	_worldmap = get_parent().get_node_or_null("WorldmapBackground")
+	if _worldmap == null:
+		push_warning("enemy_spawner: no 'WorldmapBackground' sibling — position-based spawn entries (tile/ypos) will never trigger")
 
 	_spawn_timer = Timer.new()
 	_spawn_timer.one_shot = true
@@ -135,9 +144,36 @@ func _process(delta: float) -> void:
 
 	if not _entry_active and _current_entry_index < _spawn_entries.size():
 		var entry: Dictionary = _spawn_entries[_current_entry_index]
-		if _elapsed_time >= entry["time"]:
+		# Only position-driven entries (those defining both tile and ypos)
+		# are spawned. Timer-only entries are skipped entirely.
+		if int(entry.get("tile", -1)) < 0:
+			_current_entry_index += 1
+			return
+		if _entry_is_due(entry):
 			_start_entry(entry)
 			_current_entry_index += 1
+
+
+## Whether a spawn entry should start now. Entries carrying 'tile' + 'ypos'
+## are position-driven: they trigger once scroll_y reaches
+## tile * tile_height + ypos (i.e. the tile has scrolled down by ypos px);
+## 'time' is ignored for them. Timer-driven entries use 'time' as before.
+## The first enemy of a group spawns immediately when the entry becomes due;
+## remaining ones still follow on delay_each. Sprite entry positions are
+## unchanged — ypos does not set the on-screen position.
+func _entry_is_due(entry: Dictionary) -> bool:
+	if entry.has("ypos"):
+		if _worldmap == null:
+			return false
+		var tile_height: float = _worldmap.get_tile_height()
+		if tile_height <= 0.0:
+			return false
+		# Internal offset: JSON 'tile' value minus 1 aligns the trigger with
+		# the tile that the user sees entering at the top of the screen.
+		var internal_tile: int = int(entry.get("tile", 0)) - 1
+		var trigger_y: float = internal_tile * tile_height + float(entry.get("ypos", 0.0))
+		return _worldmap.get_scroll_y() >= trigger_y
+	return _elapsed_time >= entry["time"]
 
 
 func _start_entry(entry: Dictionary) -> void:

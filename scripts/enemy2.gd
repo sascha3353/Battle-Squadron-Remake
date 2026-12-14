@@ -1,8 +1,8 @@
 extends "res://scripts/enemy_base.gd"
 
-const SPEED := 520.0
-const ROTATION_SPEED := 65.0
-const STRAIGHT_DOWN_DISTANCE := 260.0
+const SPEED := 850.0
+const ROTATION_SPEED := 85.0
+const STRAIGHT_DOWN_DISTANCE := 0.0
 const HITS_TO_KILL := 1
 const MCAPSULE_SCENE := preload("res://scenes/mcapsule.tscn")
 

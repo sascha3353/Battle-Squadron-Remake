@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqgo673c1exk8"
-path.s3tc="res://.godot/imported/tile_07.png-fb205f544f02a75046cd2b030ca12d17.s3tc.ctex"
+uid="uid://c30f577j61af0"
+path="res://.godot/imported/tile_07.png-fb205f544f02a75046cd2b030ca12d17.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://worldmap/tile_07.png"
-dest_files=["res://.godot/imported/tile_07.png-fb205f544f02a75046cd2b030ca12d17.s3tc.ctex"]
+dest_files=["res://.godot/imported/tile_07.png-fb205f544f02a75046cd2b030ca12d17.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -26,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

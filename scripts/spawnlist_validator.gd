@@ -99,6 +99,28 @@ static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
 			else:
 				direction = str(entry["direction"])
 
+		# tile / ypos (optional pair): position-driven spawning.
+		# The group starts when tile `tile` has scrolled down by `ypos` px
+		# (trigger scroll_y = tile * tile_height + ypos). 'time' is stored but
+		# ignored for triggering. Both fields must be provided together.
+		var spawn_tile: int = -1
+		var spawn_ypos: float = 0.0
+		var has_tile: bool = entry.has("tile")
+		var has_ypos: bool = entry.has("ypos")
+		if has_tile != has_ypos:
+			problems.append("%s: 'tile' and 'ypos' must be provided together" % label)
+		elif has_tile:
+			var tv: Variant = entry["tile"]
+			if not _is_number(tv) or int(tv) < 0:
+				problems.append("%s: 'tile' must be an integer >= 0" % label)
+			else:
+				spawn_tile = int(tv)
+			var yv: Variant = entry["ypos"]
+			if not _is_number(yv) or float(yv) < 0.0:
+				problems.append("%s: 'ypos' must be a number >= 0" % label)
+			else:
+				spawn_ypos = float(yv)
+
 		out_entries.append({
 			"time": t,
 			"type": type,
@@ -106,6 +128,8 @@ static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
 			"delay_each": delay_each,
 			"xpos": xpos,
 			"direction": direction,
+			"tile": spawn_tile,
+			"ypos": spawn_ypos,
 		})
 	return problems
 

@@ -22,17 +22,40 @@ Spawn entries are defined in a JSON file rather than random waves. The file stru
 - **`initial_delay`** — seconds before the first spawn entry becomes active.
 - **`start_at`** — index of the entry to start from (for debugging). When set > 0, the elapsed time jumps to that entry's `time` value after the initial delay.
 - **`entries`** — array of spawn groups. Each entry has:
-  - **`time`** — seconds after the initial delay when this group should start spawning.
+  - **`time`** — seconds after the initial delay when this group should start spawning (ignored if `tile`+`ypos` are set).
+  - **`tile`** — tile index whose scroll drives this group (optional; requires `ypos`).
+  - **`ypos`** — px that tile must scroll down before the group starts (optional; requires `tile`).
   - **`type`** — `"enemy1"`, `"enemy2"`, `"enemy3"`, `"enemy4"`, or `"vault"`.
   - **`count`** — how many enemies to spawn (default 1). Not used for vaults.
   - **`delay_each`** — seconds between each spawn within the group.
   - **`direction`** — for enemy2: `"left"` or `"right"` (entry side).
   - **`xpos`** — array of exact x-positions for each spawned enemy (overrides random positioning). Popped from the queue in order. If omitted or exhausted, the enemy falls back to its normal random placement.
 
+### Position-driven spawning (`tile` + `ypos`)
+An entry that defines `tile` and `ypos` starts when the worldmap scroll
+position reaches `(tile - 1) * tile_height + ypos` — i.e. once the tile
+that corresponds to your JSON `tile` value has scrolled down by `ypos`
+pixels (tiles are 2800px tall). `time` is ignored for such entries.
+
+**Internal offset:** the JSON `tile` value is decremented by 1 internally
+before the trigger calculation. So `"tile": 1` triggers off tile index 0
+(`tile_00.png`), `"tile": 2` triggers off tile index 1 (`tile_01.png`),
+and so on. This aligns the trigger with the tile you see entering at the
+top of the screen.
+
+**Only entries that define both `tile` and `ypos` are spawned.** Entries
+that omit either field (timer-only entries) are skipped entirely — they
+never trigger, regardless of `time`.
+
+The first enemy of the group spawns immediately when the position is
+reached; the remaining enemies still follow the entry's `delay_each`
+timer. `ypos` does not set the sprite's on-screen position — enemies keep
+their normal entry point (mostly from the top of the screen).
+
 ## Enemy 1 (`enemy1`)
 
-- Spawns at a specified x-position (via `xpos` array in the spawn list, or random if omitted) just above the top of the screen and descends at **360 px/s**.
-- Tracks the player's X position horizontally — accelerates toward the player's column up to a max horizontal speed of **400 px/s**, decelerating smoothly with `move_toward`.
+- Spawns at a specified x-position (via `xpos` array in the spawn list, or random if omitted) just above the top of the screen and descends at **320 px/s**.
+- Tracks the player's X position horizontally — accelerates toward the player's column up to a max horizontal speed of **360 px/s**, decelerating smoothly with `move_toward`.
 - The sprite uses **2D crossfade tilt animation** with 3 left / 3 right preloaded tilt frames. Two sprite layers (`Sprite2D` + `Sprite2DFront`) crossfade between frames based on horizontal movement duration thresholds (0.04s, 0.12s).
 - Fires **one aimed bullet** (directed at the player's position at fire time) after a short random delay (0.1–0.7s) once it enters the screen.
 - Once its X position is within 2px of the player's and the player isn't moving, switches to a **sway state**: oscillates horizontally around the player's column using a sine wave (amplitude 100px, cycle ~2.5Hz). Exits sway if the player moves again.
@@ -85,7 +108,7 @@ Spawn entries are defined in a JSON file rather than random waves. The file stru
 ## Vault (`vault`)
 
 - A rare, heavily armored enemy that spawns only via the scripted spawn list (not on a random timer). Only one vault may be active at a time. Prevents a second vault from spawning if a vault_item from a previous vault is still active. Press **V** to spawn one at x=1400 for debugging.
-- Descends slowly at **100 px/s** with **step-based sideways drift**: every ~0.7s it picks a new horizontal target (±80px from current position), randomly reversing direction or continuing — but forced to reverse after 4 consecutive steps in the same direction. Horizontal movement accelerates smoothly toward the target at 200 px/s max.
+- Descends slowly at **130 px/s** with **step-based sideways drift**: every ~0.7s it picks a new horizontal target (±120px from current position), randomly reversing direction or continuing — but forced to reverse after 4 consecutive steps in the same direction. Horizontal movement accelerates smoothly toward the target at 200 px/s max.
 - Fires bullets in a repeating cycle with 0.5s between each shot and 1.5s pause between cycles:
   - Shots use a random direction chosen from three: diagonal down-left, straight down, or diagonal down-right.
   - No direction is repeated more than twice in a row (tracked via `_last_directions` array).

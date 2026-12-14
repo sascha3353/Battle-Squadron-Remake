@@ -1,7 +1,7 @@
 extends "res://scripts/enemy_base.gd"
 
-const SPEED := 100.0
-const STEP_SIZE := 80.0
+const SPEED := 140.0
+const STEP_SIZE := 120.0
 const STEP_INTERVAL := 0.7
 const MAX_SAME_DIR := 4
 const HITS_TO_KILL := 28
@@ -58,10 +58,10 @@ const FADE_DURATION := 0.5
 var _fade_explosion: Node2D = null
 var _vault_item: Node2D = null
 
-# Sprite sheet regions (vault_sheet.png, 202×246 per frame)
+# Sprite sheet regions (vault_sheet.png, 235×300 per frame)
 # Layout: [vault][hit1][hit2][hit3][hit4]
-const FRAME_SIZE := Vector2(202, 246)
-const REGION_X: Array[int] = [0, 202, 404, 606, 808]
+const FRAME_SIZE := Vector2(235, 300)
+const REGION_X: Array[int] = [0, 235, 470, 705, 940]
 
 static var _shared_shape: RectangleShape2D
 
@@ -168,11 +168,11 @@ func _process(delta: float) -> void:
 		if _damage_timer <= 0.0:
 			_damage_index += 1
 			if _damage_index < DAMAGE_SEQUENCE.size():
-				sprite.region_rect = Rect2(REGION_X[DAMAGE_SEQUENCE[_damage_index]], 0, 202, 246)
+				sprite.region_rect = Rect2(REGION_X[DAMAGE_SEQUENCE[_damage_index]], 0, FRAME_SIZE.x, FRAME_SIZE.y)
 				_damage_timer = DAMAGE_DURATION
 			else:
 				_damage_active = false
-				sprite.region_rect = Rect2(REGION_X[0], 0, 202, 246)
+				sprite.region_rect = Rect2(REGION_X[0], 0, FRAME_SIZE.x, FRAME_SIZE.y)
 
 	if _dying:
 		_fade_timer -= delta
@@ -224,7 +224,7 @@ func _on_killed() -> void:
 	# worldmap scrolls.
 	_fade_timer = FADE_DURATION
 	Sfx.play(EXPLOSION_1)
-	_fade_explosion = ObjectPool.spawn_explosion(get_parent(), position, 0.6)
+	_fade_explosion = ObjectPool.spawn_explosion(get_parent(), position, 0.8)
 	var explosion_dur: float = _fade_explosion.animation_duration()
 	var info_timer := get_tree().create_timer(explosion_dur, false)
 	info_timer.timeout.connect(func():
@@ -252,5 +252,5 @@ func _on_damaged() -> void:
 		return  # Kill already processed — don't restart the damage animation during the fade.
 	_damage_active = true
 	_damage_index = 0
-	sprite.region_rect = Rect2(REGION_X[DAMAGE_SEQUENCE[0]], 0, 202, 246)
+	sprite.region_rect = Rect2(REGION_X[DAMAGE_SEQUENCE[0]], 0, FRAME_SIZE.x, FRAME_SIZE.y)
 	_damage_timer = DAMAGE_DURATION

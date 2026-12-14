@@ -28,8 +28,11 @@ Sfx="*res://scripts/sfx.gd"
 
 window/size/viewport_width=2800
 window/size/viewport_height=1684
-window/size/initial_position_type=0
-window/size/resizable=false
+window/size/initial_position_type=1
+window/size/resizable=true
+window/stretch/mode="viewport"
+window/stretch/aspect="keep"
+
 
 [input]
 

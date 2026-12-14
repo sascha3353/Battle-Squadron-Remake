@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://sprites/vault/vaultitem_sheet.png" id="2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vaultitem"]
-size = Vector2(35, 35)
+size = Vector2(65, 65)
 
 [node name="VaultItem" type="Area2D"]
 collision_layer = 16
@@ -15,7 +15,7 @@ script = ExtResource("1")
 [node name="SpriteBack" type="Sprite2D" parent="."]
 texture = ExtResource("2")
 region_enabled = true
-region_rect = Rect2(0, 0, 92, 92)
+region_rect = Rect2(0, 0, 102, 102)
 scale = Vector2(1.0, 1.0)
 texture_filter = 4
 
@@ -23,7 +23,7 @@ texture_filter = 4
 modulate = Color(1, 1, 1, 0)
 texture = ExtResource("2")
 region_enabled = true
-region_rect = Rect2(0, 0, 92, 92)
+region_rect = Rect2(0, 0, 102, 102)
 scale = Vector2(1.0, 1.0)
 texture_filter = 4
 

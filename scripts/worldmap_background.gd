@@ -5,7 +5,7 @@ extends Node2D
 ## (building/enemy slot lifecycle). Rendering of the two visible tile sprites
 ## also lives here.
 
-@export var scroll_speed := 200.0
+@export var scroll_speed := 181.0
 @export var min_scroll_speed := 0.0
 @export var scroll_speed_step := 100.0
 @export var tile_folder := "res://worldmap/"
@@ -97,6 +97,7 @@ func _process(delta: float) -> void:
 	var window := _tiles.update(_scroll_y)
 	_update_sprites(window["base"], window["offset"])
 	_spawner.update_all(window["base"], window["offset"], _tiles.tile_height(), self)
+
 
 func _update_sprites(base: int, offset: float) -> void:
 	if _sprite_a == null or _sprite_b == null or _tiles.tile_height() <= 0.0 or _tiles.tile_count <= 0:
@@ -226,6 +227,18 @@ func get_sphere_count() -> int:
 
 func get_garage_count() -> int:
 	return _spawner.get_count("garage")
+
+
+## Current absolute worldmap scroll position (px). Increases as the map scrolls.
+func get_scroll_y() -> float:
+	return _scroll_y
+
+
+## Height of one worldmap tile in px (0 until TileStream has bootstrapped).
+func get_tile_height() -> float:
+	if _tiles == null:
+		return 0.0
+	return _tiles.tile_height()
 
 
 func get_pending_tile_count() -> int:
