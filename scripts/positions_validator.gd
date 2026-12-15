@@ -3,7 +3,7 @@
 ## and tests/validate_positions.gd.
 
 const POSITIONS_PATH := "res://data/positions.json"
-const OBJECT_TYPES := ["turret", "shed", "sphere", "tracker"]
+const OBJECT_TYPES := ["turret", "shed", "sphere", "tracker", "enterhere"]
 const GARAGE_VARIANTS := ["garage0", "garage1", "garage2", "garage3", "garage4", "garage5"]
 
 

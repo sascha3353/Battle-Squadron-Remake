@@ -79,7 +79,7 @@ their normal entry point (mostly from the top of the screen).
 ## Enemy 3 (`enemy3`)
 
 - Spawns at a specified x-position (via `xpos` array, or random within left/right screen half if omitted), just above the top.
-- Follows a 5-state flight path at **360 px/s**:
+- Follows a 5-state flight path at **400 px/s**:
   1. **Descending** — flies straight down with a sine-wave horizontal sway (amplitude 100px, ~2.5Hz). Clamps to screen edges.
   2. **Rotating** — once it reaches the player's Y minus a look-ahead distance, rotates 90° left or right (away from the side it spawned on) at 45°/s, continuing forward throughout.
   3. **Flying** — flies horizontally. If there is more screen space ahead than behind ("far side"), crosses toward the center.
@@ -104,6 +104,16 @@ their normal entry point (mostly from the top of the screen).
 - **3 hits** to destroy. Does NOT explode on player collision.
 
 **Implementation note — camouflage shader:** Enemy4 uses `camouflage.gdshader` to control visibility via a `visibility` shader parameter. The shader renders the enemy invisible by default, with blinks triggered on entry, hits, and proximity to the player. This replaces the base class green modulate flash entirely. Blink effects are managed via `HitFlashHelper`.
+
+## EnterHere (`enterhere`)
+
+- A stationary worldmap object placed via `data/positions.json` (like shed/sphere). Does not move, fire, or explode.
+- Blinks between **enterhere1.png** and **enterhere2.png** once at least 1/3 of its height is visible on screen.
+- **5 hits** to destroy.
+- On death: does **not** spawn an explosion — simply removes itself from the tree and marks its slot as killed (never respawns).
+- Collision: layer 4 (enemy), mask 3 (player + player bullets).
+- Vulnerability: becomes hittable once 1/3 of its height is visible (same as shed/sphere).
+- Hit feedback: brief visibility blink via `HitFlashHelper`.
 
 ## Vault (`vault`)
 

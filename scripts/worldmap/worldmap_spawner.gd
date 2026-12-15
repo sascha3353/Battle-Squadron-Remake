@@ -11,6 +11,7 @@ extends Node
 const TURRET_SCENE := preload("res://scenes/turret.tscn")
 const SHED_SCENE := preload("res://scenes/shed.tscn")
 const SPHERE_SCENE := preload("res://scenes/sphere.tscn")
+const ENTERHERE_SCENE := preload("res://scenes/enterhere.tscn")
 const GARAGE_SCENE := preload("res://scenes/garage.tscn")
 const TRACKER_SCENE := preload("res://scenes/tracker.tscn")
 
@@ -20,6 +21,7 @@ var _tiles: TileStream
 var _turret_positions: Dictionary = {}
 var _shed_positions: Dictionary = {}
 var _sphere_positions: Dictionary = {}
+var _enterhere_positions: Dictionary = {}
 var _garage_positions: Dictionary = {}
 var _tracker_positions: Dictionary = {}
 
@@ -27,6 +29,7 @@ var _tracker_positions: Dictionary = {}
 var _turrets: Array[Area2D] = []
 var _sheds: Array[Area2D] = []
 var _spheres: Array[Area2D] = []
+var _enterheres: Array[Area2D] = []
 var _garages: Array[Area2D] = []
 var _trackers: Array[Area2D] = []
 
@@ -34,6 +37,7 @@ var _trackers: Array[Area2D] = []
 var _turret_killed_slots: Dictionary = {}
 var _shed_killed_slots: Dictionary = {}
 var _sphere_killed_slots: Dictionary = {}
+var _enterhere_killed_slots: Dictionary = {}
 var _garage_killed_slots: Dictionary = {}
 var _tracker_killed_slots: Dictionary = {}
 
@@ -57,6 +61,11 @@ func _ready() -> void:
 			"type": "sphere", "scene": SPHERE_SCENE,
 			"positions": _sphere_positions, "live": _spheres, "killed": _sphere_killed_slots,
 			"meta": "worldmap_sphere", "spawn_meta": Callable(), "post_reposition": Callable(),
+		},
+		{
+			"type": "enterhere", "scene": ENTERHERE_SCENE,
+			"positions": _enterhere_positions, "live": _enterheres, "killed": _enterhere_killed_slots,
+			"meta": "worldmap_enterhere", "spawn_meta": Callable(), "post_reposition": Callable(),
 		},
 		{
 			"type": "garage", "scene": GARAGE_SCENE,
@@ -86,6 +95,10 @@ func load_objects(objects: Array) -> void:
 				})
 			"sphere":
 				_append_to(_sphere_positions, tile_idx, {
+					"pos": obj["pos"], "transition": obj["transition"],
+				})
+			"enterhere":
+				_append_to(_enterhere_positions, tile_idx, {
 					"pos": obj["pos"], "transition": obj["transition"],
 				})
 			"tracker":
@@ -125,6 +138,8 @@ func mark_slot_killed(type: String, slot_key: String) -> void:
 			_shed_killed_slots[slot_key] = true
 		"sphere":
 			_sphere_killed_slots[slot_key] = true
+		"enterhere":
+			_enterhere_killed_slots[slot_key] = true
 		"garage":
 			_garage_killed_slots[slot_key] = true
 		"tracker":
@@ -139,6 +154,8 @@ func get_count(type: String) -> int:
 			return _sheds.size()
 		"sphere":
 			return _spheres.size()
+		"enterhere":
+			return _enterheres.size()
 		"garage":
 			return _garages.size()
 		"tracker":
@@ -147,7 +164,7 @@ func get_count(type: String) -> int:
 
 
 func clear_all() -> void:
-	for live in [_turrets, _sheds, _spheres, _garages, _trackers]:
+	for live in [_turrets, _sheds, _spheres, _enterheres, _garages, _trackers]:
 		for node: Area2D in live:
 			if is_instance_valid(node):
 				node.queue_free()
