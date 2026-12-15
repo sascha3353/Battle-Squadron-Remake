@@ -26,12 +26,12 @@ var _garage_positions: Dictionary = {}
 var _tracker_positions: Dictionary = {}
 
 # Live instances per type.
-var _turrets: Array[Area2D] = []
-var _sheds: Array[Area2D] = []
-var _spheres: Array[Area2D] = []
-var _enterheres: Array[Area2D] = []
-var _garages: Array[Area2D] = []
-var _trackers: Array[Area2D] = []
+var _turrets: Array[Node2D] = []
+var _sheds: Array[Node2D] = []
+var _spheres: Array[Node2D] = []
+var _enterheres: Array[Node2D] = []
+var _garages: Array[Node2D] = []
+var _trackers: Array[Node2D] = []
 
 # slot_key -> true once destroyed (never respawns).
 var _turret_killed_slots: Dictionary = {}
@@ -210,7 +210,7 @@ func _update_type(cfg: Dictionary, base: int, offset: float, tile_height: float,
 		if not is_instance_valid(node):
 			live.remove_at(i)
 			continue
-		var area := node as Area2D
+		var area := node as Node2D
 		var tile_idx: int = area.get_meta("tile_idx", -1)
 		var pos_idx: int = area.get_meta("pos_idx", -1)
 		var slot_id := Vector2i(tile_idx, pos_idx)
@@ -234,7 +234,7 @@ func _update_type(cfg: Dictionary, base: int, offset: float, tile_height: float,
 		if cfg["killed"].has(slot_key):
 			continue  # this slot was destroyed; do not respawn it
 		var entry: Dictionary = needed_slots[slot_id]
-		var node: Area2D = cfg["scene"].instantiate()
+		var node: Node2D = cfg["scene"].instantiate()
 		node.set_meta("slot_key", slot_key)
 		node.set_meta("tile_idx", tile_idx)
 		node.set_meta("pos_idx", pos_idx)
@@ -254,7 +254,7 @@ func _update_type(cfg: Dictionary, base: int, offset: float, tile_height: float,
 		if not is_instance_valid(node):
 			live.remove_at(i)
 			continue
-		var area := node as Area2D
+		var area := node as Node2D
 		var tile_idx: int = area.get_meta("tile_idx", -1)
 		var pos_idx: int = area.get_meta("pos_idx", -1)
 		if tile_idx < 0 or pos_idx < 0:
