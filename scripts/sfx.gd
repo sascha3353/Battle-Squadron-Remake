@@ -18,23 +18,14 @@ func _ready() -> void:
 		AudioServer.set_bus_name(idx, BUS_NAME)
 		AudioServer.set_bus_send(idx, "Master")
 
-	set_volume(MASTER_VOLUME)
-
-	# Honor start_muted from project settings (project.godot or user settings.cfg) on startup.
-	# Setting lives under [game] section, so lookup both "start_muted" and "game/start_muted".
-	var start_muted: Variant = ProjectSettings.get_setting("start_muted")
-	if start_muted == null:
-		start_muted = ProjectSettings.get_setting("game/start_muted")
-	if start_muted != null:
-		var muted_bool: bool = false
-		if start_muted is bool:
-			muted_bool = start_muted
-		elif start_muted is String:
-			muted_bool = start_muted == "true"
-		elif start_muted is int:
-			muted_bool = start_muted != 0
-		if muted_bool:
+	# Honor master_volume and start_muted from Settings autoload.
+	var settings := Settings
+	if settings != null:
+		set_volume(settings.master_volume)
+		if settings.start_muted:
 			set_muted(true)
+	else:
+		set_volume(MASTER_VOLUME)
 
 	# Pool of players so sounds can overlap
 	for i in POOL_SIZE:

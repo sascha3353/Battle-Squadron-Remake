@@ -23,6 +23,13 @@ GameBus="*res://scripts/game_bus.gd"
 BulletConfig="*res://scripts/bullet_config.gd"
 HitFlashHelper="*res://scripts/hit_flash_helper.gd"
 Sfx="*res://scripts/sfx.gd"
+Settings="*res://scripts/settings.gd"
+
+[game]
+
+master_volume=0.40
+start_muted=true
+start_collisoncheck_off=true
 
 [display]
 
