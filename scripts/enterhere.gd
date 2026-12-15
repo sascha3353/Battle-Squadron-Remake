@@ -52,13 +52,7 @@ func _on_area_entered(area: Area2D) -> void:
 
 	# Pause the game for 1 second while the leave sound plays.
 	get_tree().paused = true
-	var timer := Timer.new()
-	timer.one_shot = true
-	timer.wait_time = 1.0
-	timer.pause_mode = 2  # Node.PAUSE_MODE_ALLOW — keeps running while paused
+	var timer := get_tree().create_timer(1.0)
 	timer.timeout.connect(func() -> void:
 		get_tree().paused = false
-		timer.queue_free()
 	)
-	add_child(timer)
-	timer.start()
