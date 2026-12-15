@@ -18,6 +18,7 @@ var _triggered: bool = false
 func _ready() -> void:
 	add_to_group("enterhere")
 	sprite.texture = TEXTURE_1
+	area_entered.connect(_on_area_entered)
 
 
 func _process(delta: float) -> void:
