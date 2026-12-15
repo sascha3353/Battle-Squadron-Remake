@@ -7,7 +7,8 @@ extends Area2D
 const TEXTURE_1 := preload("res://sprites/enterhere/enterhere1.png")
 const TEXTURE_2 := preload("res://sprites/enterhere/enterhere2.png")
 const SOUND_LEVEL_LEAVE := preload("res://audio/level_leave.wav")
-const BLINK_INTERVAL := 0.5  # seconds between texture swaps
+const TEXTURE_1_INTERVAL := 1.0  # enterhere1 shows twice as long as enterhere2
+const TEXTURE_2_INTERVAL := 0.5  # enterhere2 shows half as long
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -34,7 +35,8 @@ func _process(delta: float) -> void:
 	if _triggered:
 		return
 	_blink_timer += delta
-	if _blink_timer >= BLINK_INTERVAL:
+	var interval := TEXTURE_1_INTERVAL if _showing_texture_1 else TEXTURE_2_INTERVAL
+	if _blink_timer >= interval:
 		_blink_timer = 0.0
 		_showing_texture_1 = not _showing_texture_1
 		sprite.texture = TEXTURE_1 if _showing_texture_1 else TEXTURE_2
