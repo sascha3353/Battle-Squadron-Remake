@@ -50,10 +50,3 @@ func _on_area_entered(area: Area2D) -> void:
 	var sfx := Sfx
 	if sfx != null:
 		sfx.play(SOUND_LEVEL_LEAVE)
-
-	# Pause the game for 1 second while the leave sound plays.
-	get_tree().paused = true
-	var timer := get_tree().create_timer(1.0)
-	timer.timeout.connect(func() -> void:
-		get_tree().paused = false
-	)
