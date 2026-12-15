@@ -6,8 +6,10 @@ const VALID_TYPES := ["enemy1", "enemy2", "enemy3", "enemy4", "vault"]
 
 
 ## Validates the parsed JSON and fills out_entries with normalized entries:
-##   { time: float, type: String, count: int, delay_each: float,
-##     xpos: Array[float], direction: String }
+##   { type: String, count: int, delay_each: float,
+##     xpos: Array[float], direction: String, tile: int, ypos: float }
+## All entries are position-driven: 'tile' + 'ypos' define when the group
+## spawns (trigger scroll_y = (tile - 1) * tile_height + ypos).
 ## direction is "" for non-enemy2 types. xpos may be empty (random placement).
 ## Returns all problems found as an Array[String] (empty = valid). Collects
 ## every problem in one pass instead of failing at the first one.
@@ -30,27 +32,12 @@ static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
 	if not _is_number(start_at) or int(start_at) < 0 or int(start_at) >= entries.size():
 		problems.append("start_at must be an integer between 0 and %d" % (entries.size() - 1))
 
-	var prev_time := -1.0
 	for i in entries.size():
 		var entry: Variant = entries[i]
 		var label := "entry %d" % i
 		if not (entry is Dictionary):
 			problems.append("%s: not a JSON object" % label)
 			continue
-
-		# time (required, >= 0, non-decreasing across entries)
-		if not entry.has("time"):
-			problems.append("%s: missing 'time'" % label)
-			continue
-		var time: Variant = entry["time"]
-		if not _is_number(time) or float(time) < 0.0:
-			problems.append("%s: 'time' must be a number >= 0" % label)
-			continue
-		var t := float(time)
-		if t < prev_time:
-			problems.append("%s: 'time' %.1f is lower than the previous entry (%.1f) — waves would bunch up" % [label, t, prev_time])
-		prev_time = t
-		label = "entry %d (time %.1f)" % [i, t]
 
 		# type (required, must be known)
 		if not entry.has("type"):
@@ -99,10 +86,10 @@ static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
 			else:
 				direction = str(entry["direction"])
 
-		# tile / ypos (optional pair): position-driven spawning.
-		# The group starts when tile `tile` has scrolled down by `ypos` px
-		# (trigger scroll_y = tile * tile_height + ypos). 'time' is stored but
-		# ignored for triggering. Both fields must be provided together.
+		# tile / ypos (required pair): position-driven spawning.
+		# The group spawns when tile `tile` has scrolled down by `ypos` px
+		# (trigger scroll_y = (tile - 1) * tile_height + ypos).
+		# Both fields must be provided together.
 		var spawn_tile: int = -1
 		var spawn_ypos: float = 0.0
 		var has_tile: bool = entry.has("tile")
@@ -122,7 +109,6 @@ static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
 				spawn_ypos = float(yv)
 
 		out_entries.append({
-			"time": t,
 			"type": type,
 			"count": count,
 			"delay_each": delay_each,

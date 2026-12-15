@@ -138,7 +138,6 @@ func _process(delta: float) -> void:
 		if _elapsed_time >= _initial_delay:
 			_initial_delay_done = true
 			# start_at is bounds-checked by SpawnlistValidator.
-			_elapsed_time = _spawn_entries[_start_at]["time"]
 			_current_entry_index = _start_at
 			# Skip position-driven entries whose spawn point is already behind
 			# the current scroll position (e.g. when initial_offset in
@@ -159,7 +158,7 @@ func _process(delta: float) -> void:
 	if not _entry_active and _current_entry_index < _spawn_entries.size():
 		var entry: Dictionary = _spawn_entries[_current_entry_index]
 		# Only position-driven entries (those defining both tile and ypos)
-		# are spawned. Timer-only entries are skipped entirely.
+		# are spawned.
 		if int(entry.get("tile", -1)) < 0:
 			_current_entry_index += 1
 			return
@@ -170,8 +169,7 @@ func _process(delta: float) -> void:
 
 ## Whether a spawn entry should start now. Entries carrying 'tile' + 'ypos'
 ## are position-driven: they trigger once scroll_y reaches
-## tile * tile_height + ypos (i.e. the tile has scrolled down by ypos px);
-## 'time' is ignored for them. Timer-driven entries use 'time' as before.
+## (tile - 1) * tile_height + ypos (i.e. the tile has scrolled down by ypos px).
 ## The first enemy of a group spawns immediately when the entry becomes due;
 ## remaining ones still follow on delay_each. Sprite entry positions are
 ## unchanged — ypos does not set the on-screen position.
@@ -187,7 +185,7 @@ func _entry_is_due(entry: Dictionary) -> bool:
 		var internal_tile: int = int(entry.get("tile", 0)) - 1
 		var trigger_y: float = internal_tile * tile_height + float(entry.get("ypos", 0.0))
 		return _worldmap.get_scroll_y() >= trigger_y
-	return _elapsed_time >= entry["time"]
+	return false
 
 
 func _start_entry(entry: Dictionary) -> void:
