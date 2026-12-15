@@ -383,7 +383,7 @@ func _get_tree_pause_for_seconds(seconds: float) -> void:
 	var timer := Timer.new()
 	timer.one_shot = true
 	timer.wait_time = seconds
-	timer.pause_mode = ProcessMode.PAUSE_ALLOWED
+	timer.pause_mode = ProcessMode.PROCESS_MODE_ALLOWED
 	timer.timeout.connect(func() -> void:
 		get_tree().paused = false
 		timer.queue_free()
