@@ -4,6 +4,7 @@ const SPEED := 400.0
 const HITS_TO_KILL := 3
 const ROTATION_SPEED := 180.0  # Degrees per second — faster to switch diagonals
 const HIT_4 := preload("res://audio/enemy_hit_4.wav")
+const LIFE_TIME := 8.0  # Seconds before enemy stops tracking player and leaves screen
 
 static var _shared_shape: RectangleShape2D
 
@@ -140,7 +141,7 @@ func _update_direction_toward_player() -> void:
 func _process(delta: float) -> void:
 	# Track lifetime
 	_life_time += delta
-	if _life_time >= 10.0 and not _is_leaving:
+	if _life_time >= LIFE_TIME and not _is_leaving:
 		_is_leaving = true  # stop tracking player, keep current diagonal
 	
 	# Only update direction toward player while pursuing
