@@ -142,8 +142,12 @@ func _process(delta: float) -> void:
 	# Track lifetime
 	_life_time += delta
 	if _life_time >= LIFE_TIME and not _is_leaving:
-		_is_leaving = true  # stop tracking player, always leave to the bottom
-		_target_rotation = 0.0  # straight down
+		_is_leaving = true  # stop tracking player, leave toward bottom of screen
+		# Preserve current diagonal but ensure it points downward (not up)
+		var forward := Vector2(0, 1).rotated(_target_rotation)
+		if forward.y < 0.0:
+			# Currently pointing up — flip Y while preserving X direction
+			_target_rotation = PI - _target_rotation
 	
 	# Only update direction toward player while pursuing
 	if not _is_leaving:
