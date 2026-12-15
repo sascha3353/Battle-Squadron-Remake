@@ -165,7 +165,7 @@ func get_count(type: String) -> int:
 
 func clear_all() -> void:
 	for live in [_turrets, _sheds, _spheres, _enterheres, _garages, _trackers]:
-		for node: Area2D in live:
+		for node: Node2D in live:
 			if is_instance_valid(node):
 				node.queue_free()
 		live.clear()
