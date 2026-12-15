@@ -1,4 +1,4 @@
-extends Node2D
+extends Area2D
 
 ## Portal / level-transition marker placed on the worldmap.
 ## Does not move, fire, collide, take damage, or explode.
