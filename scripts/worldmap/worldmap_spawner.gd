@@ -11,9 +11,9 @@ extends Node
 const TURRET_SCENE := preload("res://scenes/turret.tscn")
 const SHED_SCENE := preload("res://scenes/shed.tscn")
 const SPHERE_SCENE := preload("res://scenes/sphere.tscn")
-const ENTERHERE_SCENE := preload("res://scenes/enterhere.tscn")
 const GARAGE_SCENE := preload("res://scenes/garage.tscn")
 const TRACKER_SCENE := preload("res://scenes/tracker.tscn")
+const ENTERHERE_SCENE := preload("res://scenes/enterhere.tscn")
 
 var _tiles: TileStream
 
@@ -21,25 +21,25 @@ var _tiles: TileStream
 var _turret_positions: Dictionary = {}
 var _shed_positions: Dictionary = {}
 var _sphere_positions: Dictionary = {}
-var _enterhere_positions: Dictionary = {}
 var _garage_positions: Dictionary = {}
 var _tracker_positions: Dictionary = {}
+var _enterhere_positions: Dictionary = {}
 
 # Live instances per type.
-var _turrets: Array[Node2D] = []
-var _sheds: Array[Node2D] = []
-var _spheres: Array[Node2D] = []
-var _enterheres: Array[Node2D] = []
-var _garages: Array[Node2D] = []
-var _trackers: Array[Node2D] = []
+var _turrets: Array[Area2D] = []
+var _sheds: Array[Area2D] = []
+var _spheres: Array[Area2D] = []
+var _garages: Array[Area2D] = []
+var _trackers: Array[Area2D] = []
+var _enterheres: Array[Area2D] = []
 
 # slot_key -> true once destroyed (never respawns).
 var _turret_killed_slots: Dictionary = {}
 var _shed_killed_slots: Dictionary = {}
 var _sphere_killed_slots: Dictionary = {}
-var _enterhere_killed_slots: Dictionary = {}
 var _garage_killed_slots: Dictionary = {}
 var _tracker_killed_slots: Dictionary = {}
+var _enterhere_killed_slots: Dictionary = {}
 
 # Per-type lifecycle configs, built in _ready.
 var _types: Array[Dictionary] = []
@@ -63,11 +63,6 @@ func _ready() -> void:
 			"meta": "worldmap_sphere", "spawn_meta": Callable(), "post_reposition": Callable(),
 		},
 		{
-			"type": "enterhere", "scene": ENTERHERE_SCENE,
-			"positions": _enterhere_positions, "live": _enterheres, "killed": _enterhere_killed_slots,
-			"meta": "worldmap_enterhere", "spawn_meta": Callable(), "post_reposition": Callable(),
-		},
-		{
 			"type": "garage", "scene": GARAGE_SCENE,
 			"positions": _garage_positions, "live": _garages, "killed": _garage_killed_slots,
 			"meta": "worldmap_garage", "spawn_meta": _garage_spawn_meta, "post_reposition": Callable(),
@@ -76,6 +71,11 @@ func _ready() -> void:
 			"type": "tracker", "scene": TRACKER_SCENE,
 			"positions": _tracker_positions, "live": _trackers, "killed": _tracker_killed_slots,
 			"meta": "worldmap_tracker", "spawn_meta": _tracker_spawn_meta, "post_reposition": _tracker_post_reposition,
+		},
+		{
+			"type": "enterhere", "scene": ENTERHERE_SCENE,
+			"positions": _enterhere_positions, "live": _enterheres, "killed": _enterhere_killed_slots,
+			"meta": "worldmap_enterhere", "spawn_meta": Callable(), "post_reposition": Callable(),
 		},
 	]
 
@@ -97,10 +97,6 @@ func load_objects(objects: Array) -> void:
 				_append_to(_sphere_positions, tile_idx, {
 					"pos": obj["pos"], "transition": obj["transition"],
 				})
-			"enterhere":
-				_append_to(_enterhere_positions, tile_idx, {
-					"pos": obj["pos"], "transition": obj["transition"],
-				})
 			"tracker":
 				_append_to(_tracker_positions, tile_idx, {
 					"pos": obj["pos"], "transition": obj["transition"],
@@ -115,6 +111,10 @@ func load_objects(objects: Array) -> void:
 				})
 			"turret":
 				_append_to(_turret_positions, tile_idx, {
+					"pos": obj["pos"], "transition": obj["transition"],
+				})
+			"enterhere":
+				_append_to(_enterhere_positions, tile_idx, {
 					"pos": obj["pos"], "transition": obj["transition"],
 				})
 
@@ -138,12 +138,13 @@ func mark_slot_killed(type: String, slot_key: String) -> void:
 			_shed_killed_slots[slot_key] = true
 		"sphere":
 			_sphere_killed_slots[slot_key] = true
-		"enterhere":
-			_enterhere_killed_slots[slot_key] = true
 		"garage":
 			_garage_killed_slots[slot_key] = true
 		"tracker":
 			_tracker_killed_slots[slot_key] = true
+		"enterhere":
+			# enterhere cannot be destroyed; this is a no-op.
+			pass
 
 
 func get_count(type: String) -> int:
@@ -154,18 +155,18 @@ func get_count(type: String) -> int:
 			return _sheds.size()
 		"sphere":
 			return _spheres.size()
-		"enterhere":
-			return _enterheres.size()
 		"garage":
 			return _garages.size()
 		"tracker":
 			return _trackers.size()
+		"enterhere":
+			return _enterheres.size()
 	return 0
 
 
 func clear_all() -> void:
-	for live in [_turrets, _sheds, _spheres, _enterheres, _garages, _trackers]:
-		for node: Node2D in live:
+	for live in [_turrets, _sheds, _spheres, _garages, _trackers, _enterheres]:
+		for node: Area2D in live:
 			if is_instance_valid(node):
 				node.queue_free()
 		live.clear()
@@ -210,7 +211,7 @@ func _update_type(cfg: Dictionary, base: int, offset: float, tile_height: float,
 		if not is_instance_valid(node):
 			live.remove_at(i)
 			continue
-		var area := node as Node2D
+		var area := node as Area2D
 		var tile_idx: int = area.get_meta("tile_idx", -1)
 		var pos_idx: int = area.get_meta("pos_idx", -1)
 		var slot_id := Vector2i(tile_idx, pos_idx)
@@ -234,7 +235,7 @@ func _update_type(cfg: Dictionary, base: int, offset: float, tile_height: float,
 		if cfg["killed"].has(slot_key):
 			continue  # this slot was destroyed; do not respawn it
 		var entry: Dictionary = needed_slots[slot_id]
-		var node: Node2D = cfg["scene"].instantiate()
+		var node: Area2D = cfg["scene"].instantiate()
 		node.set_meta("slot_key", slot_key)
 		node.set_meta("tile_idx", tile_idx)
 		node.set_meta("pos_idx", pos_idx)
@@ -254,7 +255,7 @@ func _update_type(cfg: Dictionary, base: int, offset: float, tile_height: float,
 		if not is_instance_valid(node):
 			live.remove_at(i)
 			continue
-		var area := node as Node2D
+		var area := node as Area2D
 		var tile_idx: int = area.get_meta("tile_idx", -1)
 		var pos_idx: int = area.get_meta("pos_idx", -1)
 		if tile_idx < 0 or pos_idx < 0:
