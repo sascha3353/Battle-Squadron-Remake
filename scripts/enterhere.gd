@@ -6,6 +6,7 @@ extends Area2D
 
 const TEXTURE_1 := preload("res://sprites/enterhere/enterhere1.png")
 const TEXTURE_2 := preload("res://sprites/enterhere/enterhere2.png")
+const SOUND_LEVEL_LEAVE := preload("res://audio/level_leave.wav")
 const BLINK_INTERVAL := 0.5  # seconds between texture swaps
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -48,7 +49,7 @@ func _on_area_entered(area: Area2D) -> void:
 	InfoLabel.show_info("ENTERING LEVEL...")
 	var sfx := Sfx
 	if sfx != null:
-		sfx.play("res://audio/level_leave.wav")
+		sfx.play(SOUND_LEVEL_LEAVE)
 
 	# Pause the game for 1 second while the leave sound plays.
 	get_tree().paused = true
