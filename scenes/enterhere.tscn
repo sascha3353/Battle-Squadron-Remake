@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/enterhere.gd" id="1_enterhere"]
 [ext_resource type="Texture2D" path="res://sprites/enterhere/enterhere1.png" id="2_enterhere_tex"]
 
-[node name="EnterHere" type="Node2D"]
+[node name="EnterHere" type="Area2D"]
 z_index = 3
 script = ExtResource("1_enterhere")
 
