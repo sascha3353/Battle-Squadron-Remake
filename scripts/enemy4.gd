@@ -142,7 +142,8 @@ func _process(delta: float) -> void:
 	# Track lifetime
 	_life_time += delta
 	if _life_time >= LIFE_TIME and not _is_leaving:
-		_is_leaving = true  # stop tracking player, keep current diagonal
+		_is_leaving = true  # stop tracking player, always leave to the bottom
+		_target_rotation = 0.0  # straight down
 	
 	# Only update direction toward player while pursuing
 	if not _is_leaving:
