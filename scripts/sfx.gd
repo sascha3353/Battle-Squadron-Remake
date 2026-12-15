@@ -20,6 +20,22 @@ func _ready() -> void:
 
 	set_volume(MASTER_VOLUME)
 
+	# Honor start_muted from project settings (project.godot or user settings.cfg) on startup.
+	# Setting lives under [game] section, so lookup both "start_muted" and "game/start_muted".
+	var start_muted: Variant = ProjectSettings.get_setting("start_muted")
+	if start_muted == null:
+		start_muted = ProjectSettings.get_setting("game/start_muted")
+	if start_muted != null:
+		var muted_bool: bool = false
+		if start_muted is bool:
+			muted_bool = start_muted
+		elif start_muted is String:
+			muted_bool = start_muted == "true"
+		elif start_muted is int:
+			muted_bool = start_muted != 0
+		if muted_bool:
+			set_muted(true)
+
 	# Pool of players so sounds can overlap
 	for i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
