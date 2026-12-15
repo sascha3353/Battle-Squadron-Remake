@@ -7,8 +7,8 @@ extends Area2D
 const TEXTURE_1 := preload("res://sprites/enterhere/enterhere1.png")
 const TEXTURE_2 := preload("res://sprites/enterhere/enterhere2.png")
 const SOUND_LEVEL_LEAVE := preload("res://audio/level_leave.wav")
-const TEXTURE_1_INTERVAL := 1.0  # enterhere1 shows twice as long as enterhere2
-const TEXTURE_2_INTERVAL := 0.5  # enterhere2 shows half as long
+const TEXTURE_1_INTERVAL := 0.6  # enterhere1 shows twice as long as enterhere2
+const TEXTURE_2_INTERVAL := 0.3  # enterhere2 shows half as long
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
