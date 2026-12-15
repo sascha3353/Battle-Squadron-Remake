@@ -9,6 +9,7 @@ const TEXTURE_2 := preload("res://sprites/enterhere/enterhere2.png")
 const BLINK_INTERVAL := 0.5  # seconds between texture swaps
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 var _blink_timer: float = 0.0
 var _showing_texture_1: bool = true
@@ -19,6 +20,13 @@ func _ready() -> void:
 	add_to_group("enterhere")
 	sprite.texture = TEXTURE_1
 	area_entered.connect(_on_area_entered)
+
+	# Centered circular hitbox covering the sprite's center point.
+	var sprite_size := sprite.texture.get_size() * sprite.scale
+	var hit_size: float = min(sprite_size.x, sprite_size.y) * 0.6
+	collision_shape.shape = CircleShape2D.new()
+	collision_shape.shape.radius = hit_size / 2.0
+	collision_shape.position = Vector2(sprite_size.x * 0.5, sprite_size.y * 0.5)
 
 
 func _process(delta: float) -> void:
