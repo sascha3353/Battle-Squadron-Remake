@@ -140,6 +140,20 @@ func _process(delta: float) -> void:
 			# start_at is bounds-checked by SpawnlistValidator.
 			_elapsed_time = _spawn_entries[_start_at]["time"]
 			_current_entry_index = _start_at
+			# Skip position-driven entries whose spawn point is already behind
+			# the current scroll position (e.g. when initial_offset in
+			# positions.json starts the map scrolled past them).
+			while _current_entry_index < _spawn_entries.size():
+				var entry: Dictionary = _spawn_entries[_current_entry_index]
+				if entry.has("ypos") and _worldmap != null:
+					var tile_height: float = _worldmap.get_tile_height()
+					if tile_height > 0.0:
+						var internal_tile: int = int(entry.get("tile", 0)) - 1
+						var trigger_y: float = internal_tile * tile_height + float(entry.get("ypos", 0.0))
+						if _worldmap.get_scroll_y() >= trigger_y:
+							_current_entry_index += 1
+							continue
+				break
 		return
 
 	if not _entry_active and _current_entry_index < _spawn_entries.size():
