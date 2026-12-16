@@ -1,7 +1,17 @@
 {
+  "note_01": "initial_delay => seconds before the first spawn entry activates",
+  "note_02": "start_at => index of the first entry to spawn from (debug)",
+  "note_03": "entries => array of spawn groups; each entry describes one wave of enemies",
+  "note_04": "tile => tile index whose scroll drives this group (optional; requires ypos). internally decremented by 1 so tile: 1 triggers off tile_00.png",
+  "note_05": "ypos => px that tile must scroll down before the group starts (optional; requires tile)",
+  "note_06": "sprite => enemy1/enemy2/enemy3/enemy4/vault — what entity to spawn",
+  "note_07": "count => how many enemies to spawn (not used for vaults)",
+  "note_08": "delay_each => seconds between each spawn within the group",
+  "note_09": "direction => left/right (enemy2 only)",
+  "note_10": "xpos => array of exact x-positions (omitted = random placement)",
+  "note_11": "entries with tile+ypos spawn once scroll_y reaches (tile - 1) * tile_height + ypos — the first enemy of the group appears then, remaining ones still follow on delay_each. sprite entry positions are unchanged (ypos does not set the on-screen position).",
   "initial_delay": 2.0,
   "start_at": 0,
-  "_note": "initial_delay = seconds before first entry activates. start_at = index of first entry to spawn from (debug). entries = array of spawn groups. Each entry: tile = tile index whose scroll drives this group (optional, requires ypos; internally decremented by 1 so \"tile\": 1 triggers off tile_00.png); ypos = px that tile must scroll down before the group starts (optional, requires tile); sprite = enemy1/enemy2/enemy3/enemy4/vault; count = how many to spawn; delay_each = seconds between each spawn; direction = left/right (enemy2 only); xpos = array of exact x-positions (omitted = random). Entries with tile+ypos spawn once scroll_y reaches (tile - 1) * tile_height + ypos \u2014 the first enemy of the group appears then, remaining ones still follow on delay_each. Sprite entry positions are unchanged (ypos does not set the on-screen position).",
   "entries": [
     {"sprite": "enemy1", "ypos": 1000, "tile": 1, "count": 3, "delay_each": 1.2, "xpos": [100, 2300, 800]},
     {"sprite": "enemy2", "ypos": 2300, "tile": 1, "count": 4, "delay_each": 0.15, "direction": "right"},
