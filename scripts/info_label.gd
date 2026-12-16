@@ -7,6 +7,7 @@ class_name InfoLabel
 const HOLD_DURATION := 2.0   # seconds at full opacity before fading
 const FADE_DURATION := 0.3   # seconds to fade out
 const GOLD_GRADIENT := preload("res://resources/gold_gradient.tres")
+const GOLD_GRADIENT_SHADER := preload("res://shaders/gold_gradient.gdshader")
 const RIGHT_PADDING := 20
 
 static var instance: InfoLabel = null
@@ -48,7 +49,7 @@ func _ready() -> void:
 
 	# Set up the gold gradient shader on the ViewportContainer
 	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/gold_gradient.gdshader") as Shader
+	mat.shader = GOLD_GRADIENT_SHADER
 	mat.set_shader_parameter("gradient", GOLD_GRADIENT)
 	_viewport_container.material = mat
 
