@@ -1,6 +1,6 @@
 extends "res://scripts/enemy_base.gd"
 
-const SPEED := 360.0
+const SPEED := 500.0
 const HITS_TO_KILL := 3
 const ROTATION_SPEED := 45.0
 const ENTRY_OFFSET := SPEED / (ROTATION_SPEED * PI / 180.0)

@@ -105,16 +105,6 @@ their normal entry point (mostly from the top of the screen).
 
 **Implementation note — camouflage shader:** Enemy4 uses `camouflage.gdshader` to control visibility via a `visibility` shader parameter. The shader renders the enemy invisible by default, with blinks triggered on entry, hits, and proximity to the player. This replaces the base class green modulate flash entirely. Blink effects are managed via `HitFlashHelper`.
 
-## EnterHere (`enterhere`)
-
-- A stationary worldmap object placed via `data/positions.json` (like shed/sphere). Does not move, fire, or explode.
-- Blinks between **enterhere1.png** and **enterhere2.png** once at least 1/3 of its height is visible on screen.
-- **5 hits** to destroy.
-- On death: does **not** spawn an explosion — simply removes itself from the tree and marks its slot as killed (never respawns).
-- Collision: layer 4 (enemy), mask 3 (player + player bullets).
-- Vulnerability: becomes hittable once 1/3 of its height is visible (same as shed/sphere).
-- Hit feedback: brief visibility blink via `HitFlashHelper`.
-
 ## Vault (`vault`)
 
 - A rare, heavily armored enemy that spawns only via the scripted spawn list (not on a random timer). Only one vault may be active at a time. Prevents a second vault from spawning if a vault_item from a previous vault is still active. Press **V** to spawn one at x=1400 for debugging.

@@ -173,10 +173,6 @@ func mark_sphere_slot_killed(slot_key: String) -> void:
 	_spawner.mark_slot_killed("sphere", slot_key)
 
 
-func mark_enterhere_slot_killed(slot_key: String) -> void:
-	_spawner.mark_slot_killed("enterhere", slot_key)
-
-
 func mark_garage_slot_killed(slot_key: String) -> void:
 	_spawner.mark_slot_killed("garage", slot_key)
 

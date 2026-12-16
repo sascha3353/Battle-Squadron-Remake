@@ -365,28 +365,8 @@ func _respawn_player() -> void:
 
 
 func _on_area_entered(area: Area2D) -> void:
-	# Entering a level portal — pause briefly and show a message.
-	if area.is_in_group("enterhere_portal"):
-		InfoLabel.show_info("ENTERING LEVEL...")
-		_get_tree_pause_for_seconds(1.0)
-		return
-
 	if not _fading_out:
 		trigger_hit_flash()
 
 	if area.is_in_group("enemy_bullet"):
 		ObjectPool.release_enemy_bullet(area)
-
-
-func _get_tree_pause_for_seconds(seconds: float) -> void:
-	get_tree().paused = true
-	var timer := Timer.new()
-	timer.one_shot = true
-	timer.wait_time = seconds
-	timer.pause_mode = ProcessMode.PROCESS_MODE_ALLOWED
-	timer.timeout.connect(func() -> void:
-		get_tree().paused = false
-		timer.queue_free()
-	)
-	add_child(timer)
-	timer.start()
