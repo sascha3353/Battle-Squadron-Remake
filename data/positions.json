@@ -1,17 +1,4 @@
 {
-  "note_01": "initial_offset => show map pre-scrolled pixels at start",
-  "note_02": "tile => tile index that this object belongs to",
-  "note_03": "sprite => the sprite object",
-  "note_04": "x => x position in pixels within the tile",
-  "note_05": "y => y position in pixels within the tile",
-  "note_06": "transition => the spawn window starts one tile earlier than normal",
-  "note_07": "actionpos => pixels scrolled (of screen height) before the action starts",
-  "note_08": "disty => tracker vertical travel in px (positive = down, negative = up)",
-  "note_19": "distx => tracker horizontal travel in px (positive = right, negative = left); at least one of disty/distx must be non-zero",
-  "note_10": "stopat => fraction of the path (0-1) at which the tracker pauses for 1 second",
-  "note_11": "hide_at_start => tracker starts hidden at entry and reveals as moving out",
-  "note_12": "hide_at_dest => tracker hides at its destination (or turning point)",
-  "note_13": "return => tracker moves back to its origin after reaching the destination",
   "initial_offset": 7000,
   "objects": [
     {"tile": 2, "sprite": "shed", "x": 2174, "y": 898},
@@ -79,5 +66,18 @@
     {"tile": 11, "sprite": "tracker", "x": -4, "y": 2252, "actionpos": 337, "distx": 480, "hide_at_start": true, "hide_at_dest": false},
     {"tile": 11, "sprite": "tracker", "x": 2334, "y": 1900, "actionpos": 253, "distx": -520, "return": true, "hide_at_start": true, "hide_at_dest": false},
     {"tile": 11, "sprite": "tracker", "x": 222, "y": 1900, "actionpos": 370, "distx": 2111}
-  ]
+  ],
+  "note_01": "initial_offset => show map pre-scrolled pixels at start",
+  "note_02": "tile => tile index that this object belongs to",
+  "note_03": "sprite => the sprite object",
+  "note_04": "x => x position in pixels within the tile",
+  "note_05": "y => y position in pixels within the tile",
+  "note_06": "transition => the spawn window starts one tile earlier than normal",
+  "note_07": "actionpos => pixels scrolled (of screen height) before the action starts",
+  "note_08": "disty => tracker vertical travel in px (positive = down, negative = up)",
+  "note_09": "stopat => fraction of the path (0-1) at which the tracker pauses for 1 second",
+  "note_10": "hide_at_start => tracker starts hidden at entry and reveals as moving out",
+  "note_11": "hide_at_dest => tracker hides at its destination (or turning point)",
+  "note_12": "return => tracker moves back to its origin after reaching the destination",
+  "note_13": "distx => tracker horizontal travel in px (positive = right, negative = left); at least one of disty/distx must be non-zero"
 }

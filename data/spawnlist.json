@@ -1,14 +1,4 @@
 {
-  "note_01": "start_at => index of the first entry to spawn from (debug)",
-  "note_03": "entries => array of spawn groups; each entry describes one wave of enemies",
-  "note_04": "tile => tile index whose scroll drives this group (optional; requires ypos). internally decremented by 1 so tile: 1 triggers off tile_00.png",
-  "note_05": "ypos => px that tile must scroll down before the group starts (optional; requires tile)",
-  "note_06": "sprite => enemy1/enemy2/enemy3/enemy4/vault — what entity to spawn",
-  "note_07": "count => how many enemies to spawn (not used for vaults)",
-  "note_08": "delay_each => seconds between each spawn within the group",
-  "note_09": "direction => left/right (enemy2 only)",
-  "note_10": "xpos => array of exact x-positions (omitted = random placement)",
-  "note_11": "entries with tile+ypos spawn once scroll_y reaches (tile - 1) * tile_height + ypos — the first enemy of the group appears then, remaining ones still follow on delay_each. sprite entry positions are unchanged (ypos does not set the on-screen position).",
   "start_at": 0,
   "entries": [
     {"sprite": "enemy1", "ypos": 1000, "tile": 1, "count": 3, "delay_each": 1.2, "xpos": [100, 2300, 800]},
@@ -29,5 +19,13 @@
     {"sprite": "enemy2", "ypos": 1780, "tile": 9, "count": 4, "delay_each": 0.15, "direction": "left"},
     {"sprite": "enemy1", "ypos": 2600, "tile": 9, "count": 9, "delay_each": 1.2, "xpos": [1600, 200, 1100, 1300, 1200, 1400, 600, 1600, 1800]},
     {"sprite": "enemy3", "ypos": 2000, "tile": 10, "count": 8, "delay_each": 1.0, "xpos": [500, 2100, 700, 1750, 900, 1550, 1200, 1500]}
-  ]
+  ],
+  "note_01": "start_at => (debug) index of the first entry to spawn from",
+  "note_02": "tile => tile index of worldmap",
+  "note_03": "ypos => px that tile must scroll down before the group starts",
+  "note_04": "sprite => the sprite object",
+  "note_05": "count => how many enemies to spawn (not used for vaults)",
+  "note_06": "delay_each => seconds between each spawn within the group",
+  "note_07": "direction => left/right (enemy2 only)",
+  "note_08": "xpos => array of exact x-positions (omitted = random placement)"
 }
