@@ -89,7 +89,7 @@ var _tank: Area2D = null
 var _body_offset_y: float = 0.0  # way sprite height in scaled pixels; body is shifted down by this
 
 # Roof slide state
-var _rooftime: float = 1.0  # default: never trigger (1.0 = off screen bottom)
+var _actionpos: float = 1.0  # default: never trigger (1.0 = off screen bottom)
 var _roof_initial_y: float = 0.0
 var _roof_triggered: bool = false
 var _last_roof_offset: float = -INF  # last written move_offset_y; skips redundant shader updates
@@ -138,7 +138,7 @@ func _ready() -> void:
 	var way_num := variant.trim_prefix("garage")
 
 	# Read rooftime from metadata (set from positions.json)
-	_rooftime = get_meta("rooftime", 1.0)
+	_actionpos = get_meta("actionpos", 1.0)
 
 	# Set body texture (shared across all variants)
 	sprite.texture = BODY_TEXTURE
@@ -308,7 +308,7 @@ func _process(delta: float) -> void:
 	# Roof slide: when the body's bottom edge reaches rooftime fraction of the screen
 	if not _roof_triggered and _roof_sprite != null:
 		var body_bottom_edge: float = global_position.y + _body_offset_y + sprite.texture.get_size().y * sprite.scale.y
-		var trigger_y: float = _rooftime * screen_size.y
+		var trigger_y: float = _actionpos * screen_size.y
 		if body_bottom_edge >= trigger_y:
 			_roof_triggered = true
 			# Animate roof sliding down by its full height. The clip shader culls

@@ -10,7 +10,7 @@
 
 ### `data/positions.json`
 
-Object placements are defined in `data/positions.json` — a top-level `objects` array where each entry has `tile` (tile index), `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`), `x`/`y` (position within the tile), and optional parameters like `rooftime`, `transition` flags, and tracker-specific metadata (`movetime`, `disty`/`distx`, `stopat`). An `initial_offset` value (currently 4000) is read at startup and applied to the scroll position.
+Object placements are defined in `data/positions.json` — a top-level `objects` array where each entry has `tile` (tile index), `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`), `x`/`y` (position within the tile), and optional parameters like `actionpos`, `transition` flags, and tracker-specific metadata (`actionpos`, `disty`/`distx`, `stopat`). An `initial_offset` value (currently 4000) is read at startup and applied to the scroll position.
 
 ## Garage (`garage`)
 
@@ -19,7 +19,7 @@ Object placements are defined in `data/positions.json` — a top-level `objects`
   - **Upper zone** (middle portion above lower zone): 4 hits to destroy. Becomes vulnerable only after the lower zone is destroyed. Shows `garage_hit2.png` overlay on each hit.
   - Each zone has its own vulnerability check — a zone becomes vulnerable when at least 1/3 of the hitbox is visible on screen.
   - On zone destruction: spawns a scaled-up explosion (1.4×) and fades in a `garage_destroy.png` overlay.
-- **Roof slide**: A roof overlay (`garage_roof.png`) sits on top of the body and slides down by its full height over 1.0s once the body's bottom edge reaches the configurable `rooftime` fraction of the screen height (e.g., 0.8 = 80%). The roof uses region-based clipping so it is culled at the body's top edge as it slides.
+- **Roof slide**: A roof overlay (`garage_roof.png`) sits on top of the body and slides down by its full height over 1.0s once the body's bottom edge reaches the configurable `actionpos` fraction of the screen height (e.g., 0.8 = 80%). The roof uses region-based clipping so it is culled at the body's top edge as it slides.
 - **Tank emergence**: After the roof completes its slide (plus a 0.25s delay), a **tank** enemy emerges from inside the garage:
   - Moves upward at 200 px/s from below the roof to near the top of the garage.
   - Initially invisible, region-clipped to reveal from the top as it rises.
@@ -72,7 +72,7 @@ Object placements are defined in `data/positions.json` — a top-level `objects`
 ## Tracker (`tracker`)
 
 - A worldmap enemy that rises from below with a **clip shader** (`tracker_clip.gdshader`) that progressively reveals the sprite from top to bottom as it moves.
-- Spawned from the worldmap `data/positions.json` with metadata: `disty` (vertical travel in px) and/or `distx` (horizontal travel in px; positive = right, negative = left — at least one must be non-zero), `stopat` (pause point as a fraction of the path), and `movetime` (fraction of screen height that must scroll past before the move starts; `move_started` is runtime-only). Diagonal travel is supported by combining both.
+- Spawned from the worldmap `data/positions.json` with metadata: `disty` (vertical travel in px) and/or `distx` (horizontal travel in px; positive = right, negative = left — at least one must be non-zero), `stopat` (pause point as a fraction of the path), and `actionpos` (fraction of screen height that must scroll past before the move starts; `move_started` is runtime-only). Diagonal travel is supported by combining both.
 - Moves upward at a calculated speed (total distance / 4 seconds), with a configurable pause at `stopat` progress (1 second duration).
 - Once fully deployed (reaches the `disty`/`distx` destination), the sprite becomes invisible and collision is disabled.
 - **5 hits** to destroy. Before becoming vulnerable (1/3 visible on screen), player bullets pass through harmlessly. Hit feedback: green double flash like other enemies (the clip shader preserves modulate — `v_modulate` in `tracker_clip.gdshader` — so tints survive the alpha clipping), plus a `TrackerFire` muzzle-flash overlay pulse (same as the turret).

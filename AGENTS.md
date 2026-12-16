@@ -130,8 +130,8 @@ Autoloads: `ScreenBounds`, `ObjectPool`, `GameBus`, `BulletConfig`, `HitFlashHel
 - Objects placed via `data/positions.json` — all entries live in a top-level `objects` array; each entry has `tile`, `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`), `x`, `y` + optional metadata
 - Initial worldmap offset is read from `initial_offset` in `data/positions.json` (4000)
 - Destroyed objects tracked by slot key, never respawn
-- Garages have `rooftime` (0-1), `sprite_variant` (`garage0`–`garage5`; `garage0` is decorative — no roof/tank/hitboxes), `transition` flags
-- Trackers have `movetime` (fraction of screen height scrolled before the move starts), `disty`/`distx`, `stopat`, optional `hide_at_start` (hides at entry, reveals via clip as it moves out; default true), `hide_at_dest` (hides via clip at destination; default true) and `return` (moves back to origin after reaching the destination; waits 1.5s there before returning) metadata (`move_started` is runtime-only)
+- Garages have `actionpos` (0-1), `sprite_variant` (`garage0`–`garage5`; `garage0` is decorative — no roof/tank/hitboxes), `transition` flags
+- Trackers have `actionpos` (fraction of screen height scrolled before the move starts), `disty`/`distx`, `stopat`, optional `hide_at_start` (hides at entry, reveals via clip as it moves out; default true), `hide_at_dest` (hides via clip at destination; default true) and `return` (moves back to origin after reaching the destination; waits 1.5s there before returning) metadata (`move_started` is runtime-only)
 
 ## Important Classes & Inheritance
 ```

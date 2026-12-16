@@ -96,12 +96,12 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 		var hide_at_dest := true
 		var return_: bool = false
 		if is_garage and sprite != "garage0":
-			# rooftime (optional; fraction of screen height scrolled before the roof slides)
-			if entry.has("rooftime"):
-				if not _in_unit_range(entry["rooftime"]):
-					problems.append("%s: 'rooftime' must be a number in (0-1]" % label)
+			# actionpos (optional; fraction of screen height scrolled before the roof slides)
+			if entry.has("actionpos"):
+				if not _in_unit_range(entry["actionpos"]):
+					problems.append("%s: 'actionpos' must be a number in (0-1]" % label)
 					continue
-				rooftime = float(entry["rooftime"])
+				rooftime = float(entry["actionpos"])
 		if sprite == "tracker":
 			# disty (optional; vertical travel — the tracker rises/moves by this amount)
 			if entry.has("disty"):
@@ -119,14 +119,14 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 			if is_equal_approx(disty, 0.0) and is_equal_approx(distx, 0.0):
 				problems.append("%s: tracker must move — provide 'disty' (vertical) and/or 'distx' (horizontal, positive = right / negative = left)" % label)
 				continue
-			# movetime (required; fraction of screen height scrolled before rising)
-			if not entry.has("movetime"):
-				problems.append("%s: tracker missing 'movetime'" % label)
+			# actionpos (required; fraction of screen height scrolled before rising)
+			if not entry.has("actionpos"):
+				problems.append("%s: tracker missing 'actionpos'" % label)
 				continue
-			if not _in_unit_range(entry["movetime"]):
-				problems.append("%s: 'movetime' must be a number in (0-1]" % label)
+			if not _in_unit_range(entry["actionpos"]):
+				problems.append("%s: 'actionpos' must be a number in (0-1]" % label)
 				continue
-			movetime = float(entry["movetime"])
+			movetime = float(entry["actionpos"])
 			# stopat (optional; fraction of the rise at which it pauses)
 			if entry.has("stopat"):
 				if not _in_unit_range(entry["stopat"]):
@@ -162,10 +162,9 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 			"transition": transition,
 			"type": "garage" if is_garage else sprite,
 			"variant": sprite if is_garage else "",
-			"rooftime": rooftime,
+			"actionpos": rooftime if rooftime > 0.0 else movetime,
 			"disty": disty,
 			"distx": distx,
-			"movetime": movetime,
 			"stopat": stopat,
 			"hide_at_start": hide_at_start,
 			"hide_at_dest": hide_at_dest,

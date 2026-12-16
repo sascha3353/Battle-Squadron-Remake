@@ -100,14 +100,14 @@ func load_objects(objects: Array) -> void:
 			"tracker":
 				_append_to(_tracker_positions, tile_idx, {
 					"pos": obj["pos"], "transition": obj["transition"],
-					"disty": obj["disty"], "distx": obj["distx"], "movetime": obj["movetime"],
+					"disty": obj["disty"], "distx": obj["distx"], "actionpos": obj["actionpos"],
 					"stopat": obj["stopat"], "hide_at_start": obj["hide_at_start"], "hide_at_dest": obj["hide_at_dest"],
 					"return": obj["return"],
 				})
 			"garage":
 				_append_to(_garage_positions, tile_idx, {
 					"pos": obj["pos"], "transition": obj["transition"],
-					"sprite": obj["variant"], "rooftime": obj["rooftime"],
+					"sprite": obj["variant"], "actionpos": obj["actionpos"],
 				})
 			"turret":
 				_append_to(_turret_positions, tile_idx, {
