@@ -24,9 +24,9 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 		problems.append("positions is not a JSON object")
 		return problems
 
-	var initial_offset: Variant = data.get("initial_offset", 0.0)
-	if not _is_number(initial_offset):
-		problems.append("initial_offset must be a number")
+	var start_offset: Variant = data.get("start_offset", 0.0)
+	if not _is_number(start_offset):
+		problems.append("start_offset must be a number")
 
 	if not data.has("objects"):
 		problems.append("missing 'objects' array")

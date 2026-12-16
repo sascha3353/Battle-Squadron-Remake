@@ -6,11 +6,11 @@
 - Uses a **bounded tile cache**: at most 3 decoded tiles are resident (`CACHE_BUDGET`), tiles load on background threads with at most 1 completed load per frame, and two sprites (A/B) leapfrog for a seamless scroll.
 - Places interactive objects (turrets, sheds, spheres, garages, trackers) on the map at positions defined in `data/positions.json` — a top-level `objects` array where each entry has `tile`, `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`), `x`, `y`, and optional metadata.
 - Each object is spawned when its tile becomes visible and is repositioned for seamless scrolling. Destroyed objects are tracked by slot key and never respawned.
-- Scroll speed defaults to 200 px/s and can be adjusted with the **+** / **−** keys (±100 px/s steps, minimum 0). `initial_offset` comes from `positions.json` (currently 4000).
+- Scroll speed defaults to 200 px/s and can be adjusted with the **+** / **−** keys (±100 px/s steps, minimum 0). `start_offset` comes from `positions.json`.
 
 ### `data/positions.json`
 
-Object placements are defined in `data/positions.json` — a top-level `objects` array where each entry has `tile` (tile index), `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`), `x`/`y` (position within the tile), and optional parameters like `actionpos`, `transition` flags, and tracker-specific metadata (`actionpos`, `disty`/`distx`, `stopat`). An `initial_offset` value (currently 4000) is read at startup and applied to the scroll position.
+Object placements are defined in `data/positions.json` — a top-level `objects` array where each entry has `tile` (tile index), `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`), `x`/`y` (position within the tile), and optional parameters like `actionpos`, `transition` flags, and tracker-specific metadata (`actionpos`, `disty`/`distx`, `stopat`). A `start_offset` value is read at startup and applied to the scroll position.
 
 ## Garage (`garage`)
 

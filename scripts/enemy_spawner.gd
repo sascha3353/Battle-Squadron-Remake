@@ -52,7 +52,7 @@ func _ready() -> void:
 
 	# Set starting object index and skip any position-driven entries
 	# whose spawn point is already behind the current scroll position
-	# (e.g. when initial_offset in positions.json starts the map
+	# (e.g. when start_offset in positions.json starts the map
 	# scrolled past them).
 	_current_object_index = _start_at
 	_skip_past_due_entries()

@@ -1,5 +1,5 @@
 {
-  "initial_offset": 7000,
+  "start_offset": 7000,
   "objects": [
     {"tile": 2, "sprite": "shed", "x": 2174, "y": 898},
     {"tile": 2, "sprite": "shed", "x": 1745, "y": 605},
@@ -67,7 +67,7 @@
     {"tile": 11, "sprite": "tracker", "x": 2334, "y": 1900, "actionpos": 253, "distx": -520, "return": true, "hide_at_start": true, "hide_at_dest": false},
     {"tile": 11, "sprite": "tracker", "x": 222, "y": 1900, "actionpos": 370, "distx": 2111}
   ],
-  "note_01": "initial_offset => show map pre-scrolled pixels at start",
+  "note_01": "start_offset => show map pre-scrolled pixels at start",
   "note_02": "tile => tile index that this object belongs to",
   "note_03": "sprite => the sprite object",
   "note_04": "x => x position in pixels within the tile",

@@ -138,12 +138,12 @@ func _load_positions(tile_count: int) -> void:
 		push_error("WorldmapBackground: %s is not a JSON object" % POSITIONS_PATH)
 		return
 
-	# initial_offset applies regardless of entry problems — it controls scroll.
-	var offset_from_json: Variant = data.get("initial_offset", 0.0)
+	# start_offset applies regardless of entry problems — it controls scroll.
+	var offset_from_json: Variant = data.get("start_offset", 0.0)
 	if offset_from_json is float or offset_from_json is int:
 		_scroll_y = float(offset_from_json)
 	else:
-		push_error("WorldmapBackground: 'initial_offset' must be a number")
+		push_error("WorldmapBackground: 'start_offset' must be a number")
 
 	# Validate + normalize. Entry-level problems skip just those entries (loudly);
 	# the remaining objects still spawn.
