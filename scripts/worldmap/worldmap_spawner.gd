@@ -291,13 +291,13 @@ func _get_tile_ahead(tile_idx: int, base: int) -> int:
 
 func _garage_spawn_meta(node: Area2D, entry: Dictionary) -> void:
 	node.set_meta("sprite_variant", entry.get("sprite", "garage1"))
-	node.set_meta("rooftime", entry.get("rooftime", 1.0))
+	node.set_meta("actionpos", entry.get("actionpos", 1.0))
 
 
 func _tracker_spawn_meta(node: Area2D, entry: Dictionary) -> void:
 	node.set_meta("disty", entry.get("disty", 0.0))
 	node.set_meta("distx", entry.get("distx", 0.0))
-	node.set_meta("movetime", entry.get("movetime", 0.0))
+	node.set_meta("actionpos", entry.get("actionpos", 0.0))
 	node.set_meta("stopat", entry.get("stopat", 0.0))
 	node.set_meta("hide_at_start", entry.get("hide_at_start", true))
 	node.set_meta("hide_at_dest", entry.get("hide_at_dest", true))
@@ -306,8 +306,8 @@ func _tracker_spawn_meta(node: Area2D, entry: Dictionary) -> void:
 
 func _tracker_post_reposition(node: Area2D, entry: Dictionary) -> void:
 	# Start move when the tracker first appears on screen (entering from top).
-	# movetime controls how far in: 0.5 = when top half is visible.
-	var movetime: float = entry.get("movetime", 0.0)
+	# actionpos controls how far in: 0.5 = when top half is visible.
+	var movetime: float = entry.get("actionpos", 0.0)
 	if movetime > 0.0 and not node.get_meta("move_started", false):
 		var screen_size := ScreenBounds.size
 		if node.position.y > -50.0 and node.position.y < screen_size.y + 50.0:
