@@ -28,16 +28,18 @@ const SHEET := preload("res://sprites/enemies/enemy1_sheet.png")
 const DEBUG_TILT := false
 const DEBUG_TILT_NAMES := ["NEUTRAL", "L1", "L2", "L3", "R1", "R2", "R3"]
 const HIT_1 := preload("res://audio/enemy_hit_1.wav")
+const EnemyFiring := preload("res://scripts/enemy_firing.gd")
 
 ## If set to a positive value, overrides the random spawn x-position.
 var xpos: float = -1.0
 
 var _has_entered := false
 var _has_fired := false
-var _fire_timer: float = 0.0
 var _half_width: float = 0.0
 var _horizontal_direction: float = 0.0
 var _velocity_x: float = 0.0
+
+var enemy_firing: EnemyFiring
 
 var _is_swaying := false
 var _sway_phase: float = 0.0
@@ -83,6 +85,12 @@ func _ready() -> void:
 		-50
 	)
 
+	# Centralized firing helper
+	enemy_firing = EnemyFiring.new()
+	enemy_firing.name = "EnemyFiring"
+	enemy_firing.interval = 0.0  # single-shot mode
+	add_child(enemy_firing)
+
 
 func _process(delta: float) -> void:
 	var player := Player.instance
@@ -124,12 +132,15 @@ func _process(delta: float) -> void:
 
 	if not _has_entered and position.y > 0:
 		_has_entered = true
-		_fire_timer = randf_range(0.1, 0.7)
+		enemy_firing.timer = randf_range(0.1, 0.7)
+		enemy_firing.armed = true
+
 	if _has_entered and not _has_fired:
-		_fire_timer -= delta
-		if _fire_timer <= 0.0:
+		enemy_firing.tick(delta)
+
+		if enemy_firing.consume():
 			_has_fired = true
-			_fire_bullet()
+			enemy_firing.fire_at_player(position + Vector2(0, 50))
 
 	if position.y > screen_size.y + 100:
 		# Stop flashes on both tilt layers before dying
@@ -170,13 +181,5 @@ func _update_tilt_sprite(delta: float) -> void:
 func _apply_hit_feedback() -> void:
 	super._apply_hit_feedback()
 	Sfx.play(HIT_1)
-
-
-func _fire_bullet() -> void:
-	var player := Player.instance
-	if not player:
-		return
-	var dir := (player.position - (position + Vector2(0, 50))).normalized()
-	ObjectPool.spawn_enemy_bullet(get_parent(), position + Vector2(0, 50), dir)
 
 

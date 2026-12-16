@@ -9,6 +9,7 @@ const SWAY_AMOUNT := 100.0
 
 const TEXTURE_NORMAL := preload("res://sprites/enemies/enemy3.png")
 const HIT_2 := preload("res://audio/enemy_hit_2.wav")
+const EnemyFiring := preload("res://scripts/enemy_firing.gd")
 
 ## If set to a positive value, overrides the random spawn x-position.
 var xpos: float = -1.0
@@ -19,6 +20,8 @@ enum State { DESCENDING, ROTATING, FLYING, ROTATING_AGAIN, DIAGONAL }
 var state: int = State.DESCENDING
 var spawn_side: int = Side.LEFT
 var _has_fired := false
+
+var enemy_firing: EnemyFiring
 
 var _target_angle: float = 0.0
 var _rotation_direction: float = 0.0
@@ -60,7 +63,13 @@ func _ready() -> void:
 	else:
 		position.x = randf_range(_spawn_visible_center_x + half_width, _spawn_visible_right - half_width)
 	position.y = -50
-	
+
+	# Centralized firing helper
+	enemy_firing = EnemyFiring.new()
+	enemy_firing.name = "EnemyFiring"
+	enemy_firing.interval = 0.0  # single-shot mode
+	add_child(enemy_firing)
+
 
 
 func _process(delta: float) -> void:
@@ -102,8 +111,12 @@ func _process(delta: float) -> void:
 			position += forward * SPEED * delta
 
 	if not _has_fired and position.y > 50:
+		enemy_firing.timer = 0.0
+		enemy_firing.armed = true
+
+	if not _has_fired and enemy_firing.consume():
 		_has_fired = true
-		_fire_bullet()
+		enemy_firing.fire_at_player(position + Vector2(0, 50))
 
 	if position.y > screen_size.y + 200 \
 			or position.x < -200 \
@@ -156,12 +169,3 @@ func _check_side() -> void:
 func _apply_hit_feedback() -> void:
 	super._apply_hit_feedback()
 	Sfx.play(HIT_2)
-
-
-func _fire_bullet() -> void:
-	var player := Player.instance
-	if not player:
-		return
-	var spawn_pos := position + Vector2(0, 50)
-	var dir := (player.position - spawn_pos).normalized()
-	ObjectPool.spawn_enemy_bullet(get_parent(), spawn_pos, dir)

@@ -9,13 +9,12 @@ const TANK_TEX_1 := preload("res://sprites/garage/garage_tank1.png")
 const TANK_TEX_2 := preload("res://sprites/garage/garage_tank2.png")
 const TANK_RISE_SPEED := 200.0
 const TANK_HITS_TO_KILL := 5
-const TANK_FIRE_DELAY := 0.5  # seconds before first shot after rising
-const TANK_FIRE_INTERVAL := 2.0  # seconds between subsequent shots
 const TANK_ANIM_INTERVAL := 0.15
 const TANK_CROSSFADE_DURATION := 0.15
 const TANK_VISUAL_WIDTH := 179.0    # Width of the tank texture (scaled)
 const TANK_CENTER_OFFSET := 89.5    # Center of the tank within the 179px texture
 const HIT_1 := preload("res://audio/enemy_hit_1.wav")
+const EnemyFiring := preload("res://scripts/enemy_firing.gd")
 
 @onready var sprite_back: Sprite2D = $Sprite2D
 @onready var sprite_front: Sprite2D = $SpriteFront
@@ -25,9 +24,10 @@ var _crossfade: CrossfadeEngine
 var _sprite_scale := Vector2(1.0, 1.0)
 var _spawn_parent: Node = null
 var _rising := false
-var _can_fire := false
 var _destroyed := false
-var _fire_timer := 0.0
+
+var enemy_firing: EnemyFiring
+
 var _anim_timer := 0.0
 var _use_tex_2 := false
 var _hits_remaining := TANK_HITS_TO_KILL
@@ -61,11 +61,11 @@ func _process(delta: float) -> void:
 			_crossfade.show_texture(TANK_TEX_2 if _use_tex_2 else TANK_TEX_1)
 
 	# Fire at the player once vulnerable and enemy spawning is on.
-	if _can_fire and GameBus.enemy_spawning_enabled:
-		_fire_timer -= delta
-		if _fire_timer <= 0.0:
-			_fire_timer = TANK_FIRE_INTERVAL
-			_fire()
+	if enemy_firing and enemy_firing.armed and GameBus.enemy_spawning_enabled:
+		enemy_firing.tick(delta)
+
+		if enemy_firing.consume():
+			enemy_firing.fire_at_player(global_position + TANK_TEX_1.get_size() * _sprite_scale * 0.5, _spawn_parent)
 
 
 ## Called by garage.gd after the roof slide: rises from the current position
@@ -89,8 +89,12 @@ func deploy(stop_y: float, sprite_scale: Vector2, spawn_parent: Node) -> void:
 	_rise_tween.tween_property(self, "position:y", stop_y, (position.y - stop_y) / TANK_RISE_SPEED)
 	_rise_tween.finished.connect(_on_rise_finished)
 
-	_fire_timer = TANK_FIRE_DELAY
-	_can_fire = true
+	enemy_firing = EnemyFiring.new()
+	enemy_firing.name = "EnemyFiring"
+	enemy_firing.interval = 2.0
+	add_child(enemy_firing)
+	enemy_firing.timer = 0.5
+	enemy_firing.armed = true
 
 
 func _on_rise_finished() -> void:
@@ -98,17 +102,6 @@ func _on_rise_finished() -> void:
 	_anim_timer = 0.0
 	_use_tex_2 = false
 	_crossfade.show_texture(TANK_TEX_1)
-
-
-func _fire() -> void:
-	var player := Player.instance
-	if player == null or _spawn_parent == null:
-		return
-	# Fire from the center of the tank texture toward the player.
-	var fire_offset := TANK_TEX_1.get_size() * _sprite_scale * 0.5
-	var fire_global := global_position + fire_offset
-	var dir := (player.position - fire_global).normalized()
-	ObjectPool.spawn_enemy_bullet(_spawn_parent, fire_global, dir)
 
 
 func _apply_hit_feedback() -> void:
@@ -120,7 +113,8 @@ func _apply_hit_feedback() -> void:
 
 func _on_killed() -> void:
 	_destroyed = true
-	_can_fire = false
+	if enemy_firing:
+		enemy_firing.armed = false
 	_rising = false
 	if _rise_tween != null and _rise_tween.is_valid():
 		_rise_tween.kill()

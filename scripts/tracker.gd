@@ -1,7 +1,6 @@
 extends "res://scripts/enemy_base.gd"
 
 const HITS_TO_KILL := 5
-const FIRE_INTERVAL := 2.0
 
 # Constant travel speed regardless of path length (px/s).
 const MOVE_SPEED := 200.0
@@ -10,6 +9,7 @@ const TRACKER_TEX_1 := preload("res://sprites/tracker/tracker1.png")
 const TRACKER_TEX_2 := preload("res://sprites/tracker/tracker2.png")
 const CLIP_SHADER := preload("res://shaders/tracker_clip.gdshader")
 const HIT_3 := preload("res://audio/enemy_hit_3.wav")
+const EnemyFiring := preload("res://scripts/enemy_firing.gd")
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var fire_sprite: Sprite2D = $Sprite2D/TrackerFire
@@ -17,13 +17,13 @@ const HIT_3 := preload("res://audio/enemy_hit_3.wav")
 
 var _sprite_height: float = 0.0
 var _sprite_width: float = 0.0
-var _fire_timer: float = 0.0
 var _has_entered_screen: bool = false
 var _destroyed: bool = false
 
 var _alt_texture_timer: float = 0.0
 var _prefire_triggered: bool = false
-var _fire_flash_tween: Tween = null
+
+var enemy_firing: EnemyFiring
 
 var _disty: float = 0.0
 var _distx: float = 0.0
@@ -90,6 +90,12 @@ func _ready() -> void:
 	collision_shape.disabled = true
 	if is_instance_valid(fire_sprite):
 		fire_sprite.self_modulate.a = 0.0
+
+	# Centralized firing helper
+	enemy_firing = EnemyFiring.new()
+	enemy_firing.name = "EnemyFiring"
+	enemy_firing.interval = 2.0
+	add_child(enemy_firing)
 
 
 func _process(delta: float) -> void:
@@ -191,19 +197,20 @@ func _process(delta: float) -> void:
 	if is_deployed and visibility_ratio > 0.0 and is_instance_valid(player) and GameBus.enemy_spawning_enabled:
 		if not _has_entered_screen:
 			_has_entered_screen = true
-			_fire_timer = 1.0
+			enemy_firing.timer = 1.0  # first_delay before first shot
+			enemy_firing.armed = true
 
-		_fire_timer -= delta
+		enemy_firing.tick(delta)
 
-		if _fire_timer <= 0.01 and not _prefire_triggered:
+		# Prefire texture swap (happens just before the shot)
+		if enemy_firing.time_left() <= 0.01 and not _prefire_triggered:
 			_prefire_triggered = true
 			sprite.texture = TRACKER_TEX_2
 
-		if _fire_timer <= 0.0:
-			_fire_timer = FIRE_INTERVAL
+		if enemy_firing.consume():
 			_prefire_triggered = false
 			_alt_texture_timer = 0.4
-			_fire()
+			enemy_firing.fire_at_player(sprite.global_position + Vector2(119.0, 149.0))
 
 
 func _update_visual_offset() -> void:
@@ -217,32 +224,8 @@ func _update_visual_offset() -> void:
 		_clip_material.set_shader_parameter("move_offset_y", _move_offset.y)
 
 
-func _fire() -> void:
-	var player := Player.instance
-	if not is_instance_valid(player):
-		return
-	var bullet_dir := (player.global_position - sprite.global_position).normalized()
-	var bullet_origin := sprite.global_position + Vector2(119.0, 149.0)
-	ObjectPool.spawn_enemy_bullet(get_parent(), bullet_origin, bullet_dir)
-
-
-
-func _trigger_muzzle_flash() -> void:
-	if not is_instance_valid(fire_sprite):
-		return
-	if _fire_flash_tween:
-		_fire_flash_tween.kill()
-	fire_sprite.self_modulate.a = 0.0
-	_fire_flash_tween = create_tween()
-	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 1.0, 0.08)
-	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 0.0, 0.08)
-	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 1.0, 0.08)
-	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 0.0, 0.08)
-
-
 func _apply_hit_feedback() -> void:
 	super._apply_hit_feedback()
-	_trigger_muzzle_flash()
 	Sfx.play(HIT_3)
 
 

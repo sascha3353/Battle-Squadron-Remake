@@ -3,8 +3,8 @@ extends "res://scripts/enemy_base.gd"
 const HITS_TO_KILL := 5
 
 const MAX_ROTATION_SPEED := deg_to_rad(100.0)  # radians per second; prevents overshooting
-const FIRE_INTERVAL := 2.0
 const DESTROYED_TEXTURE := preload("res://sprites/turret/turret_destroyed.png")
+const EnemyFiring := preload("res://scripts/enemy_firing.gd")
 const TURRET_ITEM_SCENE := preload("res://scenes/turret_item.tscn")
 const CROSSFADE_SHADER := preload("res://shaders/crossfade.gdshader")
 const EXPLOSION_2 := preload("res://audio/explosion_2.wav")
@@ -21,10 +21,10 @@ var _sprite_height: float = 0.0
 # (every turret uses the same sprite + scale, so the shape is identical).
 static var _shared_shape: RectangleShape2D = null
 
-var _fire_timer: float = 0.0
 var _has_entered_screen: bool = false
 var _destroyed: bool = false
-var _fire_flash_tween: Tween = null
+
+var enemy_firing: EnemyFiring
 
 
 func _ready() -> void:
@@ -47,6 +47,12 @@ func _ready() -> void:
 
 	if is_instance_valid(fire_sprite):
 		fire_sprite.self_modulate.a = 0.0
+
+	# Centralized firing helper
+	enemy_firing = EnemyFiring.new()
+	enemy_firing.name = "EnemyFiring"
+	enemy_firing.interval = 2.0
+	add_child(enemy_firing)
 
 
 func _process(delta: float) -> void:
@@ -80,44 +86,16 @@ func _process(delta: float) -> void:
 		_is_vulnerable = true
 
 	# Fire as soon as the turret is visibly on screen (its top edge enters the
-	# viewport), then at most once every FIRE_INTERVAL seconds. The sprite is
-	# centered=false at the turret's origin, so it becomes visible once
+	# viewport), then at most once every enemy_firing.interval seconds. The sprite
+	# is centered=false at the turret's origin, so it becomes visible once
 	# position.y + sprite_height >= 0.
 	# When enemy spawning is off, fixed targets stop firing.
 	if on_screen and is_instance_valid(player) and GameBus.enemy_spawning_enabled:
 		if not _has_entered_screen:
 			_has_entered_screen = true
-			_fire_timer = FIRE_INTERVAL
-			_fire()
-
-		_fire_timer -= delta
-		if _fire_timer <= 0.0:
-			_fire_timer = FIRE_INTERVAL
-			_fire()
-
-
-func _fire() -> void:
-	var player := Player.instance
-	if not is_instance_valid(player):
-		return
-	# Fire from the inner turret's position (the rotation center) directly
-	# toward the player.
-	var pivot_pos := inner_sprite.global_position
-	var bullet_dir := (player.global_position - pivot_pos).normalized()
-	ObjectPool.spawn_enemy_bullet(get_parent(), pivot_pos, bullet_dir)
-
-
-func _trigger_muzzle_flash() -> void:
-	if not is_instance_valid(fire_sprite):
-		return
-	if _fire_flash_tween:
-		_fire_flash_tween.kill()
-	fire_sprite.self_modulate.a = 0.0
-	_fire_flash_tween = create_tween()
-	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 1.0, 0.08)
-	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 0.0, 0.08)
-	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 1.0, 0.08)
-	_fire_flash_tween.tween_property(fire_sprite, "self_modulate:a", 0.0, 0.08)
+			enemy_firing.fire_immediately()
+		if enemy_firing.consume():
+			enemy_firing.fire_at_player(inner_sprite.global_position)
 
 
 func _apply_hit_feedback() -> void:
@@ -127,7 +105,6 @@ func _apply_hit_feedback() -> void:
 	HitFlashHelper.flash_sprite(inner_sprite, 2)
 	sprite.modulate = Color.WHITE
 	sprite.self_modulate = Color.WHITE
-	_trigger_muzzle_flash()
 	Sfx.play(HIT_1)
 
 
