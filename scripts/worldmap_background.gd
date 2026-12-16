@@ -177,8 +177,8 @@ func mark_garage_slot_killed(slot_key: String) -> void:
 	_spawner.mark_slot_killed("garage", slot_key)
 
 
-func mark_tracker_slot_killed(slot_key: String) -> void:
-	_spawner.mark_slot_killed("tracker", slot_key)
+func mark_tracker_slot_killed(type: String, slot_key: String) -> void:
+	_spawner.mark_slot_killed(type, slot_key)
 
 
 # ---------------------------------------------------------------------------

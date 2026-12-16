@@ -3,7 +3,7 @@
 ## and tests/validate_positions.gd.
 
 const POSITIONS_PATH := "res://data/positions.json"
-const OBJECT_TYPES := ["turret", "shed", "sphere", "tracker", "enterhere"]
+const OBJECT_TYPES := ["turret", "shed", "sphere", "tracker", "tracker2", "enterhere"]
 const GARAGE_VARIANTS := ["garage0", "garage1", "garage2", "garage3", "garage4", "garage5"]
 
 
@@ -102,7 +102,7 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 					problems.append("%s: 'actionpos' must be a number > 0" % label)
 					continue
 				rooftime = float(entry["actionpos"])
-		if sprite == "tracker":
+		if sprite == "tracker" or sprite == "tracker2":
 			# disty (optional; vertical travel — the tracker rises/moves by this amount)
 			if entry.has("disty"):
 				if not _is_number(entry["disty"]):

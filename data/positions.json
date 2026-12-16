@@ -1,5 +1,5 @@
 {
-  "start_offset": 7000,
+  "start_offset": 27000,
   "objects": [
     {"tile": 2, "sprite": "shed", "x": 2174, "y": 898},
     {"tile": 2, "sprite": "shed", "x": 1745, "y": 605},
@@ -62,10 +62,10 @@
     {"tile": 10, "sprite": "enterhere", "x": 1392, "y": 955},
     {"tile": 11, "sprite": "turret", "x": 342, "y": 2560, "transition": true},
     {"tile": 11, "sprite": "turret", "x": 2093, "y": 2560, "transition": true},
-    {"tile": 11, "sprite": "tracker", "x": 2564, "y": 2252, "actionpos": 168, "distx": -1800, "hide_at_start": true, "hide_at_dest": false},
-    {"tile": 11, "sprite": "tracker", "x": -4, "y": 2252, "actionpos": 337, "distx": 480, "hide_at_start": true, "hide_at_dest": false},
-    {"tile": 11, "sprite": "tracker", "x": 2334, "y": 1900, "actionpos": 253, "distx": -520, "return": true, "hide_at_start": true, "hide_at_dest": false},
-    {"tile": 11, "sprite": "tracker", "x": 222, "y": 1900, "actionpos": 370, "distx": 2111}
+    {"tile": 11, "sprite": "tracker2", "x": 2564, "y": 2252, "actionpos": 168, "distx": -1800, "hide_at_start": true, "hide_at_dest": false},
+    {"tile": 11, "sprite": "tracker2", "x": -4, "y": 2252, "actionpos": 337, "distx": 480, "hide_at_start": true, "hide_at_dest": false},
+    {"tile": 11, "sprite": "tracker2", "x": 2334, "y": 1900, "actionpos": 253, "distx": -520, "return": true, "hide_at_start": true, "hide_at_dest": false},
+    {"tile": 11, "sprite": "tracker2", "x": 222, "y": 1900, "actionpos": 370, "distx": 2111}
   ],
   "note_01": "start_offset => show map pre-scrolled pixels at start",
   "note_02": "tile => tile index that this object belongs to",
@@ -74,10 +74,14 @@
   "note_05": "y => y position in pixels within the tile",
   "note_06": "transition => the spawn window starts one tile earlier than normal",
   "note_07": "actionpos => pixels scrolled (of screen height) before the action starts",
-  "note_08": "disty => tracker vertical travel in px (positive = down, negative = up)",
-  "note_09": "stopat => fraction of the path (0-1) at which the tracker pauses for 1 second",
-  "note_10": "hide_at_start => tracker starts hidden at entry and reveals as moving out",
-  "note_11": "hide_at_dest => tracker hides at its destination (or turning point)",
-  "note_12": "return => tracker moves back to its origin after reaching the destination",
-  "note_13": "distx => tracker horizontal travel in px (positive = right, negative = left); at least one of disty/distx must be non-zero"
+  "note_08": "...garage actionpos => when the roof starts moving down",
+  "note_09": "...tracker actionpos => when the tracker starts appearing",
+  "note_10": "tracker => vertical moving tracker",
+  "note_11": "tracker2 => horizontal moving tracker",
+  "note_12": "disty => tracker vertical travel in px (positive = down, negative = up)",
+  "note_13": "distx => tracker horizontal travel in px (positive = right, negative = left); at least one of disty/distx must be non-zero",
+  "note_14": "stopat => fraction of the path (0-1) at which the tracker pauses for 1 second",
+  "note_15": "hide_at_start => tracker starts hidden at entry and reveals as moving out",
+  "note_16": "hide_at_dest => tracker hides at its destination (or turning point)",
+  "note_17": "return => tracker moves back to its origin after reaching the destination"
 }

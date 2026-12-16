@@ -18,6 +18,7 @@ const EnemyFiring := preload("res://scripts/enemy_firing.gd")
 var _sprite_height: float = 0.0
 var _sprite_width: float = 0.0
 var _has_entered_screen: bool = false
+var _clip_in_done: bool = false
 var _destroyed: bool = false
 
 var _alt_texture_timer: float = 0.0
@@ -95,6 +96,7 @@ func _ready() -> void:
 	enemy_firing = EnemyFiring.new()
 	enemy_firing.name = "EnemyFiring"
 	enemy_firing.interval = 2.0
+	enemy_firing.hide_distance = 40.0
 	add_child(enemy_firing)
 
 
@@ -193,12 +195,22 @@ func _process(delta: float) -> void:
 			_alt_texture_timer = 0.0
 
 	var player := Player.instance
+	var remaining := _move_offset.distance_to(_target_offset)
 	var is_deployed := _move_started and not _returning and not _at_destination and sprite.visible
-	if is_deployed and visibility_ratio > 0.0 and is_instance_valid(player) and GameBus.enemy_spawning_enabled:
+	var is_clipping_out := _hide_at_dest and remaining < _sprite_height
+	var is_clipping_in: bool = _hide_at_start and (
+		(not is_equal_approx(_move_offset.y, 0.0) and abs(_move_offset.y) < _sprite_height) or
+		(not is_equal_approx(_move_offset.x, 0.0) and abs(_move_offset.x) < _sprite_width) or
+		is_equal_approx(_move_offset.length(), 0.0)
+	)
+	if is_deployed and not is_clipping_out and not is_clipping_in and visibility_ratio > 0.0 and is_instance_valid(player) and GameBus.enemy_spawning_enabled:
 		if not _has_entered_screen:
 			_has_entered_screen = true
-			enemy_firing.timer = 1.0  # first_delay before first shot
 			enemy_firing.armed = true
+
+		if not _clip_in_done:
+			_clip_in_done = true
+			enemy_firing.fire_immediately()
 
 		enemy_firing.tick(delta)
 
@@ -210,7 +222,7 @@ func _process(delta: float) -> void:
 		if enemy_firing.consume():
 			_prefire_triggered = false
 			_alt_texture_timer = 0.4
-			enemy_firing.fire_at_player(sprite.global_position + Vector2(119.0, 149.0), get_parent())
+			enemy_firing.fire_at_player(sprite.global_position + Vector2(119.0, 172.0), get_parent())
 
 
 func _update_visual_offset() -> void:
@@ -233,7 +245,7 @@ func _on_killed() -> void:
 	_destroyed = true
 	var worldmap := get_parent()
 	if worldmap != null and worldmap.has_method("mark_tracker_slot_killed"):
-		worldmap.mark_tracker_slot_killed(get_meta("slot_key", ""))
+		worldmap.mark_tracker_slot_killed(get_meta("sprite_type", "tracker"), get_meta("slot_key", ""))
 	HitFlashHelper.stop_all_flashes_on(_sprite_2d)
 	var explosion_center := position + Vector2(
 		_sprite_width * 0.5 + _move_offset.x,

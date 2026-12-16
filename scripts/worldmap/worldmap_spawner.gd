@@ -23,6 +23,7 @@ var _shed_positions: Dictionary = {}
 var _sphere_positions: Dictionary = {}
 var _garage_positions: Dictionary = {}
 var _tracker_positions: Dictionary = {}
+var _tracker2_positions: Dictionary = {}
 var _enterhere_positions: Dictionary = {}
 
 # Live instances per type.
@@ -31,6 +32,7 @@ var _sheds: Array[Area2D] = []
 var _spheres: Array[Area2D] = []
 var _garages: Array[Area2D] = []
 var _trackers: Array[Area2D] = []
+var _tracker2s: Array[Area2D] = []
 var _enterheres: Array[Area2D] = []
 
 # slot_key -> true once destroyed (never respawns).
@@ -39,6 +41,7 @@ var _shed_killed_slots: Dictionary = {}
 var _sphere_killed_slots: Dictionary = {}
 var _garage_killed_slots: Dictionary = {}
 var _tracker_killed_slots: Dictionary = {}
+var _tracker2_killed_slots: Dictionary = {}
 var _enterhere_killed_slots: Dictionary = {}
 
 # Per-type lifecycle configs, built in _ready.
@@ -73,6 +76,11 @@ func _ready() -> void:
 			"meta": "worldmap_tracker", "spawn_meta": _tracker_spawn_meta, "post_reposition": _tracker_post_reposition,
 		},
 		{
+			"type": "tracker2", "scene": TRACKER_SCENE,
+			"positions": _tracker2_positions, "live": _tracker2s, "killed": _tracker2_killed_slots,
+			"meta": "worldmap_tracker", "spawn_meta": _tracker_spawn_meta, "post_reposition": _tracker_post_reposition,
+		},
+		{
 			"type": "enterhere", "scene": ENTERHERE_SCENE,
 			"positions": _enterhere_positions, "live": _enterheres, "killed": _enterhere_killed_slots,
 			"meta": "worldmap_enterhere", "spawn_meta": Callable(), "post_reposition": Callable(),
@@ -99,6 +107,13 @@ func load_objects(objects: Array) -> void:
 				})
 			"tracker":
 				_append_to(_tracker_positions, tile_idx, {
+					"pos": obj["pos"], "transition": obj["transition"],
+					"disty": obj["disty"], "distx": obj["distx"], "actionpos": obj["actionpos"],
+					"stopat": obj["stopat"], "hide_at_start": obj["hide_at_start"], "hide_at_dest": obj["hide_at_dest"],
+					"return": obj["return"],
+				})
+			"tracker2":
+				_append_to(_tracker2_positions, tile_idx, {
 					"pos": obj["pos"], "transition": obj["transition"],
 					"disty": obj["disty"], "distx": obj["distx"], "actionpos": obj["actionpos"],
 					"stopat": obj["stopat"], "hide_at_start": obj["hide_at_start"], "hide_at_dest": obj["hide_at_dest"],
@@ -142,6 +157,8 @@ func mark_slot_killed(type: String, slot_key: String) -> void:
 			_garage_killed_slots[slot_key] = true
 		"tracker":
 			_tracker_killed_slots[slot_key] = true
+		"tracker2":
+			_tracker2_killed_slots[slot_key] = true
 		"enterhere":
 			# enterhere cannot be destroyed; this is a no-op.
 			pass
@@ -159,13 +176,15 @@ func get_count(type: String) -> int:
 			return _garages.size()
 		"tracker":
 			return _trackers.size()
+		"tracker2":
+			return _tracker2s.size()
 		"enterhere":
 			return _enterheres.size()
 	return 0
 
 
 func clear_all() -> void:
-	for live in [_turrets, _sheds, _spheres, _garages, _trackers, _enterheres]:
+	for live in [_turrets, _sheds, _spheres, _garages, _trackers, _tracker2s, _enterheres]:
 		for node: Area2D in live:
 			if is_instance_valid(node):
 				node.queue_free()
@@ -243,6 +262,7 @@ func _update_type(cfg: Dictionary, base: int, offset: float, tile_height: float,
 		var spawn_meta: Callable = cfg["spawn_meta"]
 		if spawn_meta.is_valid():
 			spawn_meta.call(node, entry)
+		node.set_meta("sprite_type", cfg["type"])
 		container.add_child(node)
 		live.append(node)
 

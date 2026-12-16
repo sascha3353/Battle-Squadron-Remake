@@ -63,7 +63,7 @@ func release_player_bullet(bullet: Area2D) -> void:
 	_bullet_pool.append(bullet)
 
 
-func spawn_enemy_bullet(parent: Node, pos: Vector2, dir: Vector2) -> Area2D:
+func spawn_enemy_bullet(parent: Node, pos: Vector2, dir: Vector2, hide_distance: float = 100.0) -> Area2D:
 	var bullet: Area2D
 	if _enemy_bullet_pool.is_empty():
 		bullet = ENEMY_BULLET_SCENE.instantiate() as Area2D
@@ -74,7 +74,7 @@ func spawn_enemy_bullet(parent: Node, pos: Vector2, dir: Vector2) -> Area2D:
 			bullet = ENEMY_BULLET_SCENE.instantiate() as Area2D
 			_bullet_container.add_child(bullet)
 	_active_enemy_bullets += 1
-	bullet.activate((parent as Node2D).to_global(pos), dir)
+	bullet.activate((parent as Node2D).to_global(pos), dir, hide_distance)
 	return bullet
 
 

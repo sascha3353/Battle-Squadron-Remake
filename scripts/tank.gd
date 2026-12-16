@@ -65,7 +65,7 @@ func _process(delta: float) -> void:
 		enemy_firing.tick(delta)
 
 		if enemy_firing.consume():
-			enemy_firing.fire_at_player(global_position + TANK_TEX_1.get_size() * _sprite_scale * 0.5, _spawn_parent)
+			enemy_firing.fire_at_player(sprite_back.global_position + TANK_TEX_1.get_size() * _sprite_scale * 0.5, _spawn_parent)
 
 
 ## Called by garage.gd after the roof slide: rises from the current position
@@ -92,6 +92,7 @@ func deploy(stop_y: float, sprite_scale: Vector2, spawn_parent: Node) -> void:
 	enemy_firing = EnemyFiring.new()
 	enemy_firing.name = "EnemyFiring"
 	enemy_firing.interval = 2.0
+	enemy_firing.hide_distance = 40.0
 	add_child(enemy_firing)
 	enemy_firing.timer = 0.5
 	enemy_firing.armed = true
