@@ -308,7 +308,7 @@ func _process(delta: float) -> void:
 	# Roof slide: when the body's bottom edge reaches rooftime fraction of the screen
 	if not _roof_triggered and _roof_sprite != null:
 		var body_bottom_edge: float = global_position.y + _body_offset_y + sprite.texture.get_size().y * sprite.scale.y
-		var trigger_y: float = _actionpos * screen_size.y
+		var trigger_y: float = _actionpos
 		if body_bottom_edge >= trigger_y:
 			_roof_triggered = true
 			# Animate roof sliding down by its full height. The clip shader culls

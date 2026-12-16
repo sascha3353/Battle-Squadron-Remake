@@ -313,5 +313,5 @@ func _tracker_post_reposition(node: Area2D, entry: Dictionary) -> void:
 		if node.position.y > -50.0 and node.position.y < screen_size.y + 50.0:
 			if not node.has_meta("_move_origin_y"):
 				node.set_meta("_move_origin_y", node.position.y)
-			if (node.position.y - node.get_meta("_move_origin_y")) >= screen_size.y * movetime:
+			if (node.position.y - node.get_meta("_move_origin_y")) >= movetime:
 				node.set_meta("move_started", true)
