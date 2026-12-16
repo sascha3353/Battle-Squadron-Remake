@@ -8,12 +8,9 @@ const VaultScene := preload("res://scenes/vault.tscn")
 const JSON_PATH := "res://data/spawnlist.json"
 const SpawnlistValidator := preload("res://scripts/spawnlist_validator.gd")
 
-var _initial_delay: float = 7.0
 var _start_at: int = 0
 var _spawn_entries: Array = []
 var _current_entry_index: int = 0
-var _elapsed_time: float = 0.0
-var _initial_delay_done: bool = false
 var _load_ok: bool = false
 
 var _entry_active: bool = false
@@ -53,6 +50,27 @@ func _ready() -> void:
 
 	_prewarm_enemy1()
 
+	# Set starting entry index and skip any position-driven entries
+	# whose spawn point is already behind the current scroll position
+	# (e.g. when initial_offset in positions.json starts the map
+	# scrolled past them).
+	_current_entry_index = _start_at
+	_skip_past_due_entries()
+
+
+func _skip_past_due_entries() -> void:
+	while _current_entry_index < _spawn_entries.size():
+		var entry: Dictionary = _spawn_entries[_current_entry_index]
+		if entry.has("ypos") and _worldmap != null:
+			var tile_height: float = _worldmap.get_tile_height()
+			if tile_height > 0.0:
+				var internal_tile: int = int(entry.get("tile", 0)) - 1
+				var trigger_y: float = internal_tile * tile_height + float(entry.get("ypos", 0.0))
+				if _worldmap.get_scroll_y() >= trigger_y:
+					_current_entry_index += 1
+					continue
+		break
+
 
 func _load_spawn_list() -> void:
 	var file := FileAccess.open(JSON_PATH, FileAccess.READ)
@@ -77,7 +95,6 @@ func _load_spawn_list() -> void:
 		_spawn_entries = []
 		return
 
-	_initial_delay = float(json.data.get("initial_delay", 7.0))
 	_start_at = int(json.data.get("start_at", 0))
 	_load_ok = true
 
@@ -130,29 +147,6 @@ func _set_enemy_spawning_enabled(enabled: bool) -> void:
 
 func _process(delta: float) -> void:
 	if not _load_ok or not _enemy_spawning_enabled:
-		return
-
-	_elapsed_time += delta
-
-	if not _initial_delay_done:
-		if _elapsed_time >= _initial_delay:
-			_initial_delay_done = true
-			# start_at is bounds-checked by SpawnlistValidator.
-			_current_entry_index = _start_at
-			# Skip position-driven entries whose spawn point is already behind
-			# the current scroll position (e.g. when initial_offset in
-			# positions.json starts the map scrolled past them).
-			while _current_entry_index < _spawn_entries.size():
-				var entry: Dictionary = _spawn_entries[_current_entry_index]
-				if entry.has("ypos") and _worldmap != null:
-					var tile_height: float = _worldmap.get_tile_height()
-					if tile_height > 0.0:
-						var internal_tile: int = int(entry.get("tile", 0)) - 1
-						var trigger_y: float = internal_tile * tile_height + float(entry.get("ypos", 0.0))
-						if _worldmap.get_scroll_y() >= trigger_y:
-							_current_entry_index += 1
-							continue
-				break
 		return
 
 	if not _entry_active and _current_entry_index < _spawn_entries.size():

@@ -1,6 +1,5 @@
 {
-  "note_01": "initial_delay => seconds before the first spawn entry activates",
-  "note_02": "start_at => index of the first entry to spawn from (debug)",
+  "note_01": "start_at => index of the first entry to spawn from (debug)",
   "note_03": "entries => array of spawn groups; each entry describes one wave of enemies",
   "note_04": "tile => tile index whose scroll drives this group (optional; requires ypos). internally decremented by 1 so tile: 1 triggers off tile_00.png",
   "note_05": "ypos => px that tile must scroll down before the group starts (optional; requires tile)",
@@ -10,7 +9,6 @@
   "note_09": "direction => left/right (enemy2 only)",
   "note_10": "xpos => array of exact x-positions (omitted = random placement)",
   "note_11": "entries with tile+ypos spawn once scroll_y reaches (tile - 1) * tile_height + ypos — the first enemy of the group appears then, remaining ones still follow on delay_each. sprite entry positions are unchanged (ypos does not set the on-screen position).",
-  "initial_delay": 2.0,
   "start_at": 0,
   "entries": [
     {"sprite": "enemy1", "ypos": 1000, "tile": 1, "count": 3, "delay_each": 1.2, "xpos": [100, 2300, 800]},

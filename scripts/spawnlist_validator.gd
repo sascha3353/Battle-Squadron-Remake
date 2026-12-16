@@ -19,10 +19,6 @@ static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
 		problems.append("spawnlist is not a JSON object")
 		return problems
 
-	var initial_delay: Variant = data.get("initial_delay", 7.0)
-	if not _is_number(initial_delay) or float(initial_delay) < 0.0:
-		problems.append("initial_delay must be a number >= 0")
-
 	var entries: Variant = data.get("entries", [])
 	if not (entries is Array) or entries.is_empty():
 		problems.append("entries must be a non-empty array")

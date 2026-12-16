@@ -26,8 +26,8 @@ func _initialize() -> void:
 		return
 
 	var total_spawns := 0
-	print("[spawnlist] OK: %d entries, initial_delay=%.1fs, start_at=%d" % [
-		entries.size(), float(parsed.get("initial_delay", 0.0)), int(parsed.get("start_at", 0))])
+	print("[spawnlist] OK: %d entries, start_at=%d" % [
+		entries.size(), int(parsed.get("start_at", 0))])
 	for entry in entries:
 		total_spawns += entry["count"]
 		var xpos_note := "random-x" if (entry["xpos"] as Array).is_empty() else "fixed-x"
