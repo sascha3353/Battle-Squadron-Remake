@@ -3,42 +3,37 @@
 Additional human-readable explanations for `data/positions.json`.
 
 This file is **not read by the game** — it exists only for documentation.
-Edit freely; changes here have no effect on gameplay.
 
-## File format
+Each object is positioned on the worldmap by
+- the tile
+- the x and y positon on this tile
+- the objects topleft corner is placed at this position
 
-`data/positions.json` defines object placements on the worldmap. Each entry
-in the top-level `objects` array represents one worldmap object (turret,
-shed, sphere, tracker, garage, or enterhere).
+Example 1: turret (tile=3,x=1977,y=1071)
+- the turrets topleft (0,0) is placed at 1977,1071 on tile 3
 
-## Property reference
+Example 2: garage (tile=3,x=115,y=603)
+- the garage way is placed at 115,603 on tile 3
+- not the garage body
 
-| Property | Type | Meaning |
-|----------|------|---------|
-| `tile` | int | Tile index (0–11) that this object belongs to |
-| `sprite` | string | Object type: `turret`, `shed`, `sphere`, `tracker`, `enterhere`, or `garage0`–`garage5` |
-| `x` | number | X position in pixels within the tile |
-| `y` | number | Y position in pixels within the tile |
-| `actionpos` | number | Pixels scrolled (screen height = 1684px) before the action starts: garage roof slide, or tracker move start |
-| `transition` | bool | Optional; the spawn window starts one tile earlier than normal |
-| `disty` | number | Tracker vertical travel in px (positive = down, negative = up) |
-| `distx` | number | Tracker horizontal travel in px (positive = right, negative = left) |
-| `stopat` | number | Optional fraction of the path (0–1) at which the tracker pauses for 1 second |
-| `hide_at_start` | bool | Optional (default true); tracker starts hidden at entry |
-| `hide_at_dest` | bool | Optional (default true); tracker hides at its destination |
-| `return` | bool | Optional; tracker moves back to its origin after reaching the destination |
+Example 3: garage (tile=4,x=1514,y=2705,transition=true)
+- the garage is placed at 1514,2705 on tile 4
+- transition means, it exceeds the tile height of 2800
+- so it spans over to the next tile below tile 4
+- in the worldmap logic, this is tile 3
 
-## File-level properties
+The garages consist of 
+- a garage body
+- a garage way in various lengths 1 to 5
+- a garage roof that slides back at some time
+- a tank that reveals when the roof is down
+- the tanks starts moving upwards to the end of the way
 
-| Property | Type | Meaning |
-|----------|------|---------|
-| `start_offset` | number | Pre-scrolled pixels at start; the map begins scrolled by this amount |
-| `objects` | array | Top-level array of object placements |
+The tracker is a kind of hybrid
+- it is placed like a fixed object
+- but it shoots at the player
+- and moves like an enemy, although on a fixed path
+- the path can only be straight vertical or horizontal
+- but it can stop during its way
+- or even return to its start position
 
-## Notes
-
-- `garage0` is decorative only: body sprite, no roof, tank, or hitboxes.
-- Garages 1–5 have a roof slide triggered at `actionpos` pixels scrolled.
-- Trackers require at least one of `disty`/`distx` to be non-zero.
-- Tracker `actionpos` must be in (0–1] fraction of screen height.
-- Destroyed objects are tracked by slot key and never respawn.
