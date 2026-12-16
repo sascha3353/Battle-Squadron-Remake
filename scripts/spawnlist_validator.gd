@@ -39,13 +39,13 @@ static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
 			problems.append("%s: not a JSON object" % label)
 			continue
 
-		# type (required, must be known)
-		if not entry.has("type"):
-			problems.append("%s: missing 'type'" % label)
+		# sprite (required, must be known)
+		if not entry.has("sprite"):
+			problems.append("%s: missing 'sprite'" % label)
 			continue
-		var type: String = str(entry["type"])
+		var type: String = str(entry["sprite"])
 		if not VALID_TYPES.has(type):
-			problems.append("%s: unknown type '%s' (valid: %s)" % [label, type, ", ".join(VALID_TYPES)])
+			problems.append("%s: unknown sprite '%s' (valid: %s)" % [label, type, ", ".join(VALID_TYPES)])
 			continue
 
 		# enemy types need count (int >= 1) and delay_each (> 0); vault ignores both
@@ -109,7 +109,7 @@ static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
 				spawn_ypos = float(yv)
 
 		out_entries.append({
-			"type": type,
+			"sprite": type,
 			"count": count,
 			"delay_each": delay_each,
 			"xpos": xpos,

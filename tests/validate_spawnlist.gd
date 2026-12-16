@@ -36,7 +36,7 @@ func _initialize() -> void:
 			pos_note = " | pos: tile=%d ypos=%.0f (trigger @ tile * tile_height + ypos)" % [
 				int(entry["tile"]), float(entry["ypos"])]
 		print("  %6.1fs  %-7s count=%d delay=%.2fs %s%s" % [
-			entry["time"], entry["type"], entry["count"], entry["delay_each"], xpos_note, pos_note])
+			0.0, entry["sprite"], entry["count"], entry["delay_each"], xpos_note, pos_note])
 	print("[spawnlist] total spawns scheduled: %d" % total_spawns)
 	_exit_code = 0
 

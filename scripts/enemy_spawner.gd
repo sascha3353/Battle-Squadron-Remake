@@ -198,13 +198,13 @@ func _start_entry(entry: Dictionary) -> void:
 	_xpos_queue = (entry["xpos"] as Array).duplicate()
 
 	# Reset formation state for enemy2 groups
-	if entry["type"] == "enemy2":
+	if entry["sprite"] == "enemy2":
 		_enemy2_formation_y = 200.0
 		_enemy2_formation_index = 0
 		_enemy2_visible_left = ScreenBounds.visible_left()
 
 	# Reset side alternation for enemy3 groups
-	if entry["type"] == "enemy3":
+	if entry["sprite"] == "enemy3":
 		_enemy3_side = 0
 
 	# Spawn first one immediately
@@ -237,7 +237,7 @@ func _pop_next_xpos() -> float:
 
 
 func _spawn_current_of_entry() -> void:
-	var type: String = _active_entry["type"]
+	var type: String = _active_entry["sprite"]
 	match type:
 		"enemy1":
 			var enemy := Enemy1Scene.instantiate()
@@ -256,8 +256,8 @@ func _spawn_current_of_entry() -> void:
 		"vault":
 			_spawn_vault()
 		_:
-			# Cannot happen: SpawnlistValidator only lets known types through.
-			push_error("enemy_spawner: unknown entry type '%s'" % type)
+			# Cannot happen: SpawnlistValidator only lets known sprites through.
+			push_error("enemy_spawner: unknown entry sprite '%s'" % type)
 
 
 func _spawn_enemy2() -> void:
