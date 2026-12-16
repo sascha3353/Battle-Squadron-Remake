@@ -140,7 +140,7 @@ func _process(delta: float) -> void:
 
 		if enemy_firing.consume():
 			_has_fired = true
-			enemy_firing.fire_at_player(position + Vector2(0, 50))
+			enemy_firing.fire_at_player(position + Vector2(0, 50), get_parent())
 
 	if position.y > screen_size.y + 100:
 		# Stop flashes on both tilt layers before dying

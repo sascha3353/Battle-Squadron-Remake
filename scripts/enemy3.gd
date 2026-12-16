@@ -116,7 +116,7 @@ func _process(delta: float) -> void:
 
 	if not _has_fired and enemy_firing.consume():
 		_has_fired = true
-		enemy_firing.fire_at_player(position + Vector2(0, 50))
+		enemy_firing.fire_at_player(position + Vector2(0, 50), get_parent())
 
 	if position.y > screen_size.y + 200 \
 			or position.x < -200 \

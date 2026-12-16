@@ -210,7 +210,7 @@ func _process(delta: float) -> void:
 		if enemy_firing.consume():
 			_prefire_triggered = false
 			_alt_texture_timer = 0.4
-			enemy_firing.fire_at_player(sprite.global_position + Vector2(119.0, 149.0))
+			enemy_firing.fire_at_player(sprite.global_position + Vector2(119.0, 149.0), get_parent())
 
 
 func _update_visual_offset() -> void:
