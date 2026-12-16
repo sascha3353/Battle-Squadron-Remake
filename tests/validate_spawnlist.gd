@@ -18,8 +18,8 @@ func _initialize() -> void:
 		print("[spawnlist] ERROR: invalid JSON")
 		return
 
-	var entries: Array = []
-	var problems: Array = SpawnlistValidator.validate_and_normalize(parsed, entries)
+	var objects: Array = []
+	var problems: Array = SpawnlistValidator.validate_and_normalize(parsed, objects)
 	if problems.size() > 0:
 		for problem in problems:
 			print("[spawnlist] ERROR: ", problem)
@@ -27,8 +27,8 @@ func _initialize() -> void:
 
 	var total_spawns := 0
 	print("[spawnlist] OK: %d entries, start_at=%d" % [
-		entries.size(), int(parsed.get("start_at", 0))])
-	for entry in entries:
+		objects.size(), int(parsed.get("start_at", 0))])
+	for entry in objects:
 		total_spawns += entry["count"]
 		var xpos_note := "random-x" if (entry["xpos"] as Array).is_empty() else "fixed-x"
 		var pos_note := ""

@@ -9,8 +9,8 @@ const JSON_PATH := "res://data/spawnlist.json"
 const SpawnlistValidator := preload("res://scripts/spawnlist_validator.gd")
 
 var _start_at: int = 0
-var _spawn_entries: Array = []
-var _current_entry_index: int = 0
+var _spawn_objects: Array = []
+var _current_object_index: int = 0
 var _load_ok: bool = false
 
 var _entry_active: bool = false
@@ -50,24 +50,24 @@ func _ready() -> void:
 
 	_prewarm_enemy1()
 
-	# Set starting entry index and skip any position-driven entries
+	# Set starting object index and skip any position-driven entries
 	# whose spawn point is already behind the current scroll position
 	# (e.g. when initial_offset in positions.json starts the map
 	# scrolled past them).
-	_current_entry_index = _start_at
+	_current_object_index = _start_at
 	_skip_past_due_entries()
 
 
 func _skip_past_due_entries() -> void:
-	while _current_entry_index < _spawn_entries.size():
-		var entry: Dictionary = _spawn_entries[_current_entry_index]
+	while _current_object_index < _spawn_objects.size():
+		var entry: Dictionary = _spawn_objects[_current_object_index]
 		if entry.has("ypos") and _worldmap != null:
 			var tile_height: float = _worldmap.get_tile_height()
 			if tile_height > 0.0:
 				var internal_tile: int = int(entry.get("tile", 0)) - 1
 				var trigger_y: float = internal_tile * tile_height + float(entry.get("ypos", 0.0))
 				if _worldmap.get_scroll_y() >= trigger_y:
-					_current_entry_index += 1
+					_current_object_index += 1
 					continue
 		break
 
@@ -87,12 +87,12 @@ func _load_spawn_list() -> void:
 		return
 
 	# Validate + normalize (strict: any problem disables the spawner).
-	var problems: Array = SpawnlistValidator.validate_and_normalize(json.data, _spawn_entries)
+	var problems: Array = SpawnlistValidator.validate_and_normalize(json.data, _spawn_objects)
 	if problems.size() > 0:
 		for problem in problems:
 			push_error("enemy_spawner: %s" % problem)
 		push_error("enemy_spawner: %s — spawner disabled (%d problems)" % [JSON_PATH, problems.size()])
-		_spawn_entries = []
+		_spawn_objects = []
 		return
 
 	_start_at = int(json.data.get("start_at", 0))
@@ -149,16 +149,16 @@ func _process(delta: float) -> void:
 	if not _load_ok or not _enemy_spawning_enabled:
 		return
 
-	if not _entry_active and _current_entry_index < _spawn_entries.size():
-		var entry: Dictionary = _spawn_entries[_current_entry_index]
+	if not _entry_active and _current_object_index < _spawn_objects.size():
+		var entry: Dictionary = _spawn_objects[_current_object_index]
 		# Only position-driven entries (those defining both tile and ypos)
 		# are spawned.
 		if int(entry.get("tile", -1)) < 0:
-			_current_entry_index += 1
+			_current_object_index += 1
 			return
 		if _entry_is_due(entry):
 			_start_entry(entry)
-			_current_entry_index += 1
+			_current_object_index += 1
 
 
 ## Whether a spawn entry should start now. Entries carrying 'tile' + 'ypos'

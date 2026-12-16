@@ -1,6 +1,6 @@
 {
   "start_at": 0,
-  "entries": [
+  "objects": [
     {"sprite": "enemy1", "ypos": 1000, "tile": 1, "count": 3, "delay_each": 1.2, "xpos": [100, 2300, 800]},
     {"sprite": "enemy2", "ypos": 2300, "tile": 1, "count": 4, "delay_each": 0.15, "direction": "right"},
     {"sprite": "enemy1", "ypos": 585, "tile": 2, "count": 4, "delay_each": 1.2, "xpos": [800, 100, 2000, 2500]},

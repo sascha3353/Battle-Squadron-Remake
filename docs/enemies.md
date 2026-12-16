@@ -10,7 +10,7 @@ Spawn entries are defined in a JSON file rather than random waves. The file stru
 ```json
 {
   "start_at": 0,
-  "entries": [
+  "objects": [
     {"index": 0, "time": 0.0, "sprite": "enemy1", "count": 3, "delay_each": 2.0, "xpos": [100, 2300, 800]},
     {"index": 1, "time": 6.0, "sprite": "enemy2", "count": 4, "delay_each": 0.15, "direction": "right"},
     ...
@@ -19,7 +19,7 @@ Spawn entries are defined in a JSON file rather than random waves. The file stru
 ```
 
 - **`start_at`** — index of the entry to start from (for debugging).
-- **`entries`** — array of spawn groups. Each entry has:
+- **`objects`** — array of spawn groups. Each entry has:
   - **`time`** — seconds after the initial delay when this group should start spawning (ignored if `tile`+`ypos` are set).
   - **`tile`** — tile index whose scroll drives this group (optional; requires `ypos`).
   - **`ypos`** — px that tile must scroll down before the group starts (optional; requires `tile`).

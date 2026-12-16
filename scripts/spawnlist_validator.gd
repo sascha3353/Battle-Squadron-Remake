@@ -5,7 +5,7 @@ const SPAWNLIST_PATH := "res://data/spawnlist.json"
 const VALID_TYPES := ["enemy1", "enemy2", "enemy3", "enemy4", "vault"]
 
 
-## Validates the parsed JSON and fills out_entries with normalized entries:
+## Validates the parsed JSON and fills out_objects with normalized entries:
 ##   { type: String, count: int, delay_each: float,
 ##     xpos: Array[float], direction: String, tile: int, ypos: float }
 ## All entries are position-driven: 'tile' + 'ypos' define when the group
@@ -13,15 +13,15 @@ const VALID_TYPES := ["enemy1", "enemy2", "enemy3", "enemy4", "vault"]
 ## direction is "" for non-enemy2 types. xpos may be empty (random placement).
 ## Returns all problems found as an Array[String] (empty = valid). Collects
 ## every problem in one pass instead of failing at the first one.
-static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
+static func validate_and_normalize(data: Variant, out_objects: Array) -> Array:
 	var problems: Array = []
 	if not (data is Dictionary):
 		problems.append("spawnlist is not a JSON object")
 		return problems
 
-	var entries: Variant = data.get("entries", [])
+	var entries: Variant = data.get("objects", [])
 	if not (entries is Array) or entries.is_empty():
-		problems.append("entries must be a non-empty array")
+		problems.append("objects must be a non-empty array")
 		return problems
 
 	var start_at: Variant = data.get("start_at", 0)
@@ -104,7 +104,7 @@ static func validate_and_normalize(data: Variant, out_entries: Array) -> Array:
 			else:
 				spawn_ypos = float(yv)
 
-		out_entries.append({
+		out_objects.append({
 			"sprite": type,
 			"count": count,
 			"delay_each": delay_each,
