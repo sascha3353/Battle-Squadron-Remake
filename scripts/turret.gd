@@ -94,6 +94,7 @@ func _process(delta: float) -> void:
 		if not _has_entered_screen:
 			_has_entered_screen = true
 			enemy_firing.fire_immediately()
+		enemy_firing.tick(delta)
 		if enemy_firing.consume():
 			enemy_firing.fire_at_player(inner_sprite.global_position, get_parent())
 
