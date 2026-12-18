@@ -13,6 +13,7 @@ Registered in `project.godot`:
 | `GameBus` | `scripts/game_bus.gd` | Signal bus: `mcapsule_collected` signal + `enemy_spawning_enabled` static bool. |
 | `BulletConfig` | `scripts/bullet_config.gd` | Bullet sprite sheets, frame sizes, and the `BulletData` class — see [Weapons](weapons.md). |
 | `HitFlashHelper` | `scripts/hit_flash_helper.gd` | Centralized flash effect management. |
+| `Settings` | `scripts/settings.gd` | Persistent game settings read from `project.godot`'s `[game]` section via `ProjectSettings` (`master_volume`, `start_muted`, `start_collisoncheck_off`). Applied on startup; changes persist immediately. |
 
 ### GameBus (`game_bus`)
 
@@ -134,7 +135,7 @@ Practical notes for bosses:
 | z_index | What                              |
 |---------|-----------------------------------|
 | 0       | Worldmap tiles                    |
-| 3       | Worldmap buildings (garage, turret, shed, sphere, tracker). All garage sub-sprites (body, way, roof, tank, hit/destroy overlays) are z-0 children of the garage root, ordered by scene-tree order |
+| 3       | Worldmap buildings (garage, turret, shed, sphere, tracker, enterhere). All garage sub-sprites (body, way, roof, tank, hit/destroy overlays) are z-0 children of the garage root, ordered by scene-tree order |
 | 4       | Turret item                       |
 | 5       | Enemies (enemy1/2/3/4), MCapsule  |
 | 7       | Vault                             |

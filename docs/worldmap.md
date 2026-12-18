@@ -4,7 +4,7 @@
 
 - A vertically scrolling tiled world map rendered via a `Node2D` in `main.tscn`.
 - Uses a **bounded tile cache**: at most 3 decoded tiles are resident (`CACHE_BUDGET`), tiles load on background threads with at most 1 completed load per frame, and two sprites (A/B) leapfrog for a seamless scroll.
-- Places interactive objects (turrets, sheds, spheres, garages, trackers) on the map at positions defined in `data/positions.json` — a top-level `objects` array where each entry has `tile`, `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`), `x`, `y`, and optional metadata.
+- Places interactive objects (turrets, sheds, spheres, garages, trackers, enterhere portals) on the map at positions defined in `data/positions.json` — a top-level `objects` array where each entry has `tile`, `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`/`enterhere`), `x`, `y`, and optional metadata.
 - Each object is spawned when its tile becomes visible and is repositioned for seamless scrolling. Destroyed objects are tracked by slot key and never respawned.
 - Scroll speed defaults to 200 px/s and can be adjusted with the **+** / **−** keys (±100 px/s steps, minimum 0). `start_offset` comes from `positions.json`.
 
@@ -89,4 +89,16 @@ Object placements are defined in `data/positions.json` — a top-level `objects`
 - Once the source turret is gone, drifts downward at **60 px/s** until collected or off-screen.
 - Collected when the player overlaps the item.
 - The item crossfades back and forth between two textures (`turret_item1.png` / `turret_item2.png`) with a 0.25s hold and 0.25s crossfade.
+
+## EnterHere Portal (`enterhere`)
+
+- A stationary worldmap object (no firing, no damage, cannot be destroyed) placed via `data/positions.json` with `"sprite": "enterhere"`.
+- Blinks asymmetrically between two textures (`enterhere1.png` ↔ `enterhere2.png`): texture 1 shows for 0.6s, texture 2 for 0.3s.
+- Not an enemy — no hit handling, no tint, no damage, no destruction. Collision layer 0, mask 1 (detects player only).
+- When the player overlaps its center hitbox (circle covering 60% of the sprite's smaller dimension, centered on the sprite):
+  - Shows `InfoLabel.show_info("ENTERING LEVEL...")`.
+  - Plays `level_leave.wav` via `Sfx`.
+  - Game continues normally (no pause).
+
+**Implementation note:** The portal does not actually transition levels yet — it only signals intent via the info label and sound effect. Level loading is a future feature.
 
