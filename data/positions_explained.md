@@ -37,3 +37,10 @@ The tracker is a kind of hybrid
 - but it can stop during its way
 - or even return to its start position
 
+The enterhere portal is a fixed worldmap object
+- it is placed like a fixed object (no movement)
+- it does not shoot, does not damage the player, cannot be destroyed
+- it blinks asymmetrically between enterhere1.png and enterhere2.png (0.6s / 0.3s)
+- when the player touches its center hitbox, it shows "ENTERING LEVEL..." via InfoLabel and plays level_leave.wav
+- it serves as a portal marker to another level (level loading itself is a future feature)
+
