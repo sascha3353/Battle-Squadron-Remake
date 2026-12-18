@@ -13,10 +13,10 @@ Some of this work is also based on these projects:
 
 ## Features
 
-- **Weapons** — Orange Magma Wave, Red Magnetic Torps, Blue Anti-Matter Particle Beam, Green Emerald Laser. Each upgradeable in multiple stages.
+- **Weapons** — Orange Magma Wave, Red Magnetic Torps, Blue Anti-Matter Particle Beam, Green Emerald Laser. Each one upgradeable in multiple strengths.
 - **Enemies** — Bombers, fighters, gunships, tanks, strykers, turrets, mutants, and many others.
-- **Grades** - (tbd)
-- **End-Bosses** - (tbd)
+- **Levels** - Surface Overworld and 3 Inner Cores (tdb)
+- **Boss Enemies** - (tbd)
 
 ## Controls
 
@@ -32,7 +32,7 @@ Some of this work is also based on these projects:
 | C           | Toggle enemy collision explosion on/off (debug) |
 | M           | Toggle mute/unmute of all game audio (debug) |
 | S           | Save screenshot to ~/Downloads (debug) |
-| X           | Spawn player explosion / fade out (debug)   |
+| X           | Player death (debug)   |
 | F3          | Toggle DevHUD visibility (debug)             |
 | + / −       | Adjust worldmap scroll speed ±100 px/s (debug) |
 | 1–4         | Cycle weapon / upgrade (debug) |

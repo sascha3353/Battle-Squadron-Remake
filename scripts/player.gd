@@ -194,11 +194,11 @@ func trigger_hit_flash() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _intro_active:
-		return
-
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == PAUSE_KEY:
 		get_tree().paused = not get_tree().paused
+		return
+
+	if _intro_active:
 		return
 
 	if get_tree().paused:
@@ -244,7 +244,6 @@ func _input(event: InputEvent) -> void:
 					PLAYER_EXPLOSION_FPS
 				)
 				explosion.z_index = 11  # draw in front of the player (z_index 10)
-				InfoLabel.show_info("PLAYER EXPLOSION")
 				_fade_out_player()
 
 
@@ -338,6 +337,7 @@ func _fade_out_player() -> void:
 	sprite_2d.texture = PLAYER_EXPLODES_TEXTURE
 	sprite_2d.region_enabled = false
 	_fade_tween = create_tween()
+	_fade_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_fade_tween.tween_property(sprite_2d, "modulate:a", 0.0, 0.4)
 	_fade_tween.finished.connect(func() -> void:
 		var timer := get_tree().create_timer(0.5)
@@ -361,7 +361,6 @@ func _respawn_player() -> void:
 		sprite_2d.region_rect = _original_region_rect
 	sprite_2d.region_enabled = true
 	_start_intro()
-	InfoLabel.show_info("PLAYER RESPAWNED")
 
 
 func _on_area_entered(area: Area2D) -> void:

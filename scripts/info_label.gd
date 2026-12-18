@@ -8,7 +8,10 @@ const HOLD_DURATION := 2.0   # seconds at full opacity before fading
 const FADE_DURATION := 0.3   # seconds to fade out
 const GOLD_GRADIENT := preload("res://resources/gold_gradient.tres")
 const GOLD_GRADIENT_SHADER := preload("res://shaders/gold_gradient.gdshader")
+const GAME_FONT := preload("res://fonts/zain.ttf")
 const RIGHT_PADDING := 20
+const BOTTOM_PADDING := 8
+const VIEWPORT_EXTRA := 4
 
 static var instance: InfoLabel = null
 
@@ -44,7 +47,8 @@ func _ready() -> void:
 	_label.add_theme_color_override("font_color", Color.WHITE)
 	_label.add_theme_color_override("font_outline_color", Color(0.25, 0.05, 0.03))
 	_label.add_theme_constant_override("outline_size", 12)
-	_label.add_theme_font_size_override("font_size", 40)
+	_label.add_theme_font_size_override("font_size", 42)
+	_label.add_theme_font_override("font", GAME_FONT)
 	_sub_viewport.add_child(_label)
 
 	# Set up the gold gradient shader on the ViewportContainer
@@ -62,9 +66,9 @@ func _ready() -> void:
 
 func _update_size() -> void:
 	var s := size
-	_viewport_container.size = s
-	_sub_viewport.size = s
-	_label.size = s - Vector2(RIGHT_PADDING, 0)
+	_viewport_container.size = s + Vector2(0, VIEWPORT_EXTRA)
+	_sub_viewport.size = s + Vector2(0, VIEWPORT_EXTRA)
+	_label.size = s - Vector2(RIGHT_PADDING, BOTTOM_PADDING)
 
 
 func _exit_tree() -> void:
