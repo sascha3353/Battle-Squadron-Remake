@@ -31,6 +31,7 @@ var _distx: float = 0.0
 var _move_speed: float = 0.0
 var _move_offset := Vector2.ZERO  # current displacement from the spawn footprint (x, y)
 var _move_started: bool = false
+var _actionpos: float = 0.0
 var _at_destination: bool = false
 
 var _return: bool = false
@@ -59,6 +60,7 @@ func _ready() -> void:
 	add_to_group("tracker")
 	_disty = get_meta("disty", 0.0)
 	_distx = get_meta("distx", 0.0)
+	_actionpos = get_meta("actionpos", 0.0)
 	_stopat = get_meta("stopat", 0.0)
 	_hide_at_start = get_meta("hide_at_start", true)
 	_hide_at_dest = get_meta("hide_at_dest", true)
@@ -117,8 +119,14 @@ func _process(delta: float) -> void:
 		_is_vulnerable = true
 
 	if not _move_started:
-		_move_started = get_meta("move_started", false)
-		if _move_started:
+		# Trigger move when sprite top reaches actionpos screen Y coordinate
+		# (object enters from screen top and travels down). When hidden at
+		# start, subtract one sprite height so the clip reveal completes
+		# right at actionpos instead of actionpos + reveal distance.
+		var threshold := _actionpos - (_sprite_height if _hide_at_start else 0.0)
+		if position.y >= threshold:
+			_move_started = true
+			set_meta("move_started", true)
 			collision_shape.disabled = false
 
 	var path_length := _target_offset.length()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Split a large worldmap.png (2800px wide, variable height) into 2800x2800 tiles
-and generate Godot .import files for each tile.
+Split a large worldmap image (2800px wide, variable height) into 2800x2800 tiles
+and save them as PNG files. Accepts any image format Pillow supports (PNG, TIFF, etc.).
 
 The worldmap scrolls top-down (the view moves downward), so tile_00
 starts at the BOTTOM of the source image. This way tile_00 is what
@@ -22,6 +22,9 @@ except ImportError:
     print("Error: Pillow (PIL) is required. Install with: pip install Pillow")
     sys.exit(1)
 
+# Disable decompression bomb protection — the worldmap is a known large image.
+Image.MAX_IMAGE_PIXELS = None
+
 
 def split_worldmap(
     input_path: str,
@@ -40,6 +43,9 @@ def split_worldmap(
 
     print(f"Opening: {input_path}")
     img = Image.open(input_path)
+    # Ensure RGBA so PNG output is consistent regardless of input format
+    if img.mode != "RGBA":
+        img = img.convert("RGBA")
     width, height = img.size
 
     tile_width = width
@@ -112,12 +118,12 @@ def split_worldmap(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Split a large worldmap.png into 2800x2800 tiles with Godot .import files"
+        description="Split a large worldmap image into 2800x2800 PNG tiles"
     )
     parser.add_argument(
         "--input",
-        default="worldmap/input/worldmap.png",
-        help="Path to the large worldmap image (default: worldmap/input/worldmap.png)",
+        default="worldmap/input/worldmap.tiff",
+        help="Path to the source worldmap image — PNG or TIFF (default: worldmap/input/worldmap.tiff)",
     )
     parser.add_argument(
         "--output",

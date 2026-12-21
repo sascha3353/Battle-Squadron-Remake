@@ -12,6 +12,9 @@ const DEFAULT_START_MUTED := false
 ## Default collision explosions disabled state.
 const DEFAULT_COLLISION_EXPLOSIONS_DISABLED := true
 
+## Default enemy spawning off state.
+const DEFAULT_START_ENEMYSPAWNING_OFF := false
+
 ## Master volume as linear 0..1, applied to the master bus.
 var master_volume: float:
 	get:
@@ -34,6 +37,13 @@ var collision_explosions_disabled: bool:
 	set(value):
 		ProjectSettings.set_setting("%s/start_collisoncheck_off" % SECTION, value)
 
+## Whether enemy spawning starts disabled.
+var start_enemyspawning_off: bool:
+	get:
+		return bool(ProjectSettings.get_setting("%s/start_enemyspawning_off" % SECTION, DEFAULT_START_ENEMYSPAWNING_OFF))
+	set(value):
+		ProjectSettings.set_setting("%s/start_enemyspawning_off" % SECTION, value)
+
 func _ready() -> void:
 	# Apply settings on startup.
 	_apply_master_volume()
@@ -41,6 +51,8 @@ func _ready() -> void:
 	if sfx != null and start_muted:
 		sfx.set_muted(true)
 	EnemyBase.collision_explosions_disabled = collision_explosions_disabled
+	if start_enemyspawning_off:
+		GameBus.enemy_spawning_enabled = false
 
 func _apply_master_volume() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(master_volume))

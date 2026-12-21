@@ -30,6 +30,7 @@ Settings="*res://scripts/settings.gd"
 master_volume=0.40
 start_muted=true
 start_collisoncheck_off=true
+start_enemyspawning_off=true
 
 [display]
 

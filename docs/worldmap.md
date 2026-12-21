@@ -4,13 +4,13 @@
 
 - A vertically scrolling tiled world map rendered via a `Node2D` in `main.tscn`.
 - Uses a **bounded tile cache**: at most 3 decoded tiles are resident (`CACHE_BUDGET`), tiles load on background threads with at most 1 completed load per frame, and two sprites (A/B) leapfrog for a seamless scroll.
-- Places interactive objects (turrets, sheds, spheres, garages, trackers, enterhere portals) on the map at positions defined in `data/positions.json` — a top-level `objects` array where each entry has `tile`, `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`/`enterhere`), `x`, `y`, and optional metadata.
+- Places interactive objects (turrets, sheds, spheres, garages, trackers, enterhere portals) on the map at positions defined in `data/positions.json` — a top-level `objects` array where each entry has `tile`, `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`/`tracker2`/`enterhere`), `x`, `y`, and optional metadata.
 - Each object is spawned when its tile becomes visible and is repositioned for seamless scrolling. Destroyed objects are tracked by slot key and never respawned.
 - Scroll speed defaults to 200 px/s and can be adjusted with the **+** / **−** keys (±100 px/s steps, minimum 0). `start_offset` comes from `positions.json`.
 
 ### `data/positions.json`
 
-Object placements are defined in `data/positions.json` — a top-level `objects` array where each entry has `tile` (tile index), `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`), `x`/`y` (position within the tile), and optional parameters like `actionpos`, `transition` flags, and tracker-specific metadata (`actionpos`, `disty`/`distx`, `stopat`). A `start_offset` value is read at startup and applied to the scroll position.
+Object placements are defined in `data/positions.json` — a top-level `objects` array where each entry has `tile` (tile index), `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`/`tracker2`), `x`/`y` (position within the tile), and optional parameters: `actionpos` (screen Y coordinate, 0–1684, that the object's measured top must reach before its action starts — objects enter from the screen top and travel down), `transition` (set for objects overlapping the tile bottom; widens the spawn window by one tile), and tracker metadata (`disty`/`distx`, `stopat`, `hide_at_start`, `hide_at_dest`, `return`). A `start_offset` value is read at startup and applied to the scroll position.
 
 ## Garage (`garage`)
 
@@ -19,7 +19,7 @@ Object placements are defined in `data/positions.json` — a top-level `objects`
   - **Upper zone** (middle portion above lower zone): 4 hits to destroy. Becomes vulnerable only after the lower zone is destroyed. Shows `garage_hit2.png` overlay on each hit.
   - Each zone has its own vulnerability check — a zone becomes vulnerable when at least 1/3 of the hitbox is visible on screen.
   - On zone destruction: spawns a scaled-up explosion (1.4×) and fades in a `garage_destroy.png` overlay.
-- **Roof slide**: A roof overlay (`garage_roof.png`) sits on top of the body and slides down by its full height over 1.0s once the body's bottom edge reaches the configurable `actionpos` in pixels scrolled (screen height = 1684px). The roof uses region-based clipping so it is culled at the body's top edge as it slides.
+- **Roof slide**: A roof overlay (`garage_roof.png`) sits on top of the body and slides down by its full height over 1.0s once the **body top** reaches the `actionpos` screen Y coordinate (0–1684; the garage enters from the screen top and travels down). The roof uses region-based clipping so it is culled at the body's top edge as it slides.
 - **Tank emergence**: After the roof completes its slide (plus a 0.25s delay), a **tank** enemy emerges from inside the garage:
   - Moves upward at 200 px/s from below the roof to near the top of the garage.
   - Initially invisible, region-clipped to reveal from the top as it rises.
@@ -69,18 +69,18 @@ Object placements are defined in `data/positions.json` — a top-level `objects`
 - On death: disables its hitbox, spawns a 0.7-scale explosion centered on the tank and hides the sprite (the tank node stays with the garage).
 - Vulnerability and hitbox activation are handled inside `deploy()`.
 
-## Tracker (`tracker`)
+## Tracker (`tracker` / `tracker2`)
 
-- A worldmap enemy that rises from below with a **clip shader** (`tracker_clip.gdshader`) that progressively reveals the sprite from top to bottom as it moves.
-- Spawned from the worldmap `data/positions.json` with metadata: `disty` (vertical travel in px) and/or `distx` (horizontal travel in px; positive = right, negative = left — at least one must be non-zero), `stopat` (pause point as a fraction of the path), and `actionpos` (pixels scrolled before the move starts; screen height = 1684px; `move_started` is runtime-only). Diagonal travel is supported by combining both.
-- Moves upward at a calculated speed (total distance / 4 seconds), with a configurable pause at `stopat` progress (1 second duration).
+- Two tracker types placed via `positions.json`: `tracker` (vertical travel via `disty`, positive = down / negative = up) and `tracker2` (horizontal travel via `distx`, positive = right / negative = left).
+- Spawned with metadata: `disty`/`distx` (travel distance in px), `stopat` (pause point as a fraction of the path), `actionpos` (screen Y coordinate, 0–1684, that the sprite top must reach before the move starts), `hide_at_start` (default true), `hide_at_dest` (default true), and `return` (`move_started` is runtime-only).
+- Moves at a constant 200 px/s, with a configurable 1-second pause at `stopat` progress. When hidden at start, the move triggers one sprite-height early so the clip reveal completes right at `actionpos`.
 - Once fully deployed (reaches the `disty`/`distx` destination), the sprite becomes invisible and collision is disabled.
 - **5 hits** to destroy. Before becoming vulnerable (1/3 visible on screen), player bullets pass through harmlessly. Hit feedback: green double flash like other enemies (the clip shader preserves modulate — `v_modulate` in `tracker_clip.gdshader` — so tints survive the alpha clipping), plus a `TrackerFire` muzzle-flash overlay pulse (same as the turret).
-- Fires aimed bullets at the player every **2 seconds**, with a 1-second initial delay on entering the screen. A pre-fire visual cue: the sprite swaps to `tracker2.png` briefly before each shot.
+- Fires its first aimed bullet as soon as the clip reveal is done, then every 2 seconds; firing stops while the sprite is clipping out at its destination. A pre-fire visual cue: the sprite swaps to `tracker2.png` briefly before each shot.
 - On death: marks the slot as killed on the worldmap, spawns an explosion, and `queue_free`s.
 - Worldmap trackers have the `worldmap_tracker` metadata key set, which prevents them from being `queue_free`'d when off-screen (they stay until deployed).
 
-**Implementation note — tracker clip shader:** Trackers use `tracker_clip.gdshader` for a progressive reveal effect controlled by `move_offset_y`, `clip_enabled`, `clip_at_dest`, and `dest_offset_y` shader parameters. The sprite is clipped from the top, revealing more as the tracker rises. The same shader is used for the garage roof clip.
+**Implementation note — tracker clip shader:** Trackers use `tracker_clip.gdshader` for a progressive reveal effect controlled by `move_offset_x`, `move_offset_y`, `clip_enabled`, `clip_at_dest`, and `dest_offset_x`/`dest_offset_y` shader parameters. The same shader is used for the garage roof clip.
 
 ## Turret Item Pickup
 

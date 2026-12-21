@@ -305,17 +305,13 @@ func _process(delta: float) -> void:
 	if get_meta("sprite_variant", "garage1") == "garage0":
 		return
 
-	# Roof slide: when the body's bottom edge reaches rooftime fraction of the screen
+	# Roof slide: triggered when body top reaches actionpos screen Y coordinate
+	# (object enters from screen top and travels down).
 	if not _roof_triggered and _roof_sprite != null:
-		var body_bottom_edge: float = global_position.y + _body_offset_y + sprite.texture.get_size().y * sprite.scale.y
-		var trigger_y: float = _actionpos
-		if body_bottom_edge >= trigger_y:
+		if position.y + _body_offset_y >= _actionpos:
 			_roof_triggered = true
-			# Animate roof sliding down by its full height. The clip shader culls
-			# the part below the body's top edge so it disappears at the clip point.
 			var roof_tween := create_tween()
 			roof_tween.tween_property(_roof_sprite, "position:y", _roof_initial_y + ROOF_TEXTURE.get_size().y, ROOF_SLIDE_DURATION)
-			# After roof finishes, start the tank rising
 			roof_tween.finished.connect(_on_roof_slide_finished)
 
 	# Sync the roof clip offset with the sliding roof sprite so the portion

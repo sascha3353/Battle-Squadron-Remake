@@ -127,11 +127,11 @@ Autoloads: `ScreenBounds`, `ObjectPool`, `GameBus`, `BulletConfig`, `HitFlashHel
 ## Worldmap System
 - 12 tiles (`tile_00.png`–`tile_11.png`), vertically scrolling at 200 px/s (adjustable with +/- keys, step 100, min 0)
 - Bounded tile cache: at most 3 decoded tiles resident, threaded loads, max 1 tile load per frame; two sprites (A/B) leapfrog for the seamless scroll
-- Objects placed via `data/positions.json` — all entries live in a top-level `objects` array; each entry has `tile`, `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`), `x`, `y` + optional metadata
+- Objects placed via `data/positions.json` — all entries live in a top-level `objects` array; each entry has `tile`, `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`/`tracker2`), `x`, `y` + optional metadata
 - Initial worldmap offset is read from `start_offset` in `data/positions.json`
 - Destroyed objects tracked by slot key, never respawn
-- Garages have `actionpos` (pixels scrolled before roof slides; screen height = 1684px), `sprite_variant` (`garage0`–`garage5`; `garage0` is decorative — no roof/tank/hitboxes), `transition` flags
-- Trackers have `actionpos` (pixels scrolled before the move starts; screen height = 1684px), `disty`/`distx`, `stopat`, optional `hide_at_start` (hides at entry, reveals via clip as it moves out; default true), `hide_at_dest` (hides via clip at destination; default true) and `return` (moves back to origin after reaching the destination; waits 1.5s there before returning) metadata (`move_started` is runtime-only)
+- Garages have `actionpos` (screen Y coordinate, 0–1684, that the body top must reach before the roof slides — garages enter from the screen top and travel down), `sprite_variant` (`garage0`–`garage5`; `garage0` is decorative — no roof/tank/hitboxes), `transition` flags
+- Trackers come in two types: `tracker` (vertical, requires `disty`) and `tracker2` (horizontal, requires `distx`). They have `actionpos` (screen Y coordinate, 0–1684, that the sprite top must reach before the move starts — when hidden at start the move triggers one sprite height early so the reveal completes at `actionpos`), `stopat`, optional `hide_at_start` (hides at entry, reveals via clip as it moves out; default true), `hide_at_dest` (hides via clip at destination; default true) and `return` (moves back to origin after reaching the destination; waits 1.5s there before returning) metadata (`move_started` is runtime-only)
 
 ## Important Classes & Inheritance
 ```

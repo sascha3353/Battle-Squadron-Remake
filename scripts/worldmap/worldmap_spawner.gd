@@ -2,7 +2,7 @@ class_name WorldmapSpawner
 extends Node
 
 ## Spawns and manages the worldmap buildings/enemies (turret, shed, sphere,
-## garage, tracker) from the normalized entries produced by
+## garage, tracker/tracker2) from the normalized entries produced by
 ## positions_validator.gd. One generic slot lifecycle for all types:
 ## build needed slots -> remove stale -> spawn missing -> reposition.
 ## Spawned objects become children of the worldmap node passed to update_all()
@@ -324,14 +324,5 @@ func _tracker_spawn_meta(node: Area2D, entry: Dictionary) -> void:
 	node.set_meta("return", entry.get("return", false))
 
 
-func _tracker_post_reposition(node: Area2D, entry: Dictionary) -> void:
-	# Start move when the tracker first appears on screen (entering from top).
-	# actionpos controls how far in: 0.5 = when top half is visible.
-	var movetime: float = entry.get("actionpos", 0.0)
-	if movetime > 0.0 and not node.get_meta("move_started", false):
-		var screen_size := ScreenBounds.size
-		if node.position.y > -50.0 and node.position.y < screen_size.y + 50.0:
-			if not node.has_meta("_move_origin_y"):
-				node.set_meta("_move_origin_y", node.position.y)
-			if (node.position.y - node.get_meta("_move_origin_y")) >= movetime:
-				node.set_meta("move_started", true)
+func _tracker_post_reposition(_node: Area2D, _entry: Dictionary) -> void:
+	pass  # move_started is now handled inside tracker.gd using scroll_y

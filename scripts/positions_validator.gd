@@ -12,7 +12,8 @@ const GARAGE_VARIANTS := ["garage0", "garage1", "garage2", "garage3", "garage4",
 ##     rooftime: float, disty: float, distx: float, movetime: float, stopat: float,
 ##     hide_at_start: bool, hide_at_dest: bool, return: bool }
 ## variant is "" for non-garage objects; rooftime/disty/distx/movetime/stopat
-## are 0 where not applicable; hide_at_start hides the tracker at entry (reveals
+## are the actionpos/disty/distx/actionpos/stopat values (screen Y trigger
+## coordinates for actionpos) where applicable; hide_at_start hides the tracker at entry (reveals
 ## via clip as it moves out of origin; also clips as it approaches origin on
 ## return); hide_at_dest hides the tracker via clip at its destination (turning
 ## point); both default true.
@@ -96,7 +97,8 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 		var hide_at_dest := true
 		var return_: bool = false
 		if is_garage and sprite != "garage0":
-			# actionpos (optional; pixels scrolled before the roof slides)
+			# actionpos (optional; screen Y coordinate the body top must reach
+			# before the roof slides; garages enter from the screen top)
 			if entry.has("actionpos"):
 				if not _is_number(entry["actionpos"]) or float(entry["actionpos"]) <= 0.0:
 					problems.append("%s: 'actionpos' must be a number > 0" % label)
@@ -119,7 +121,8 @@ static func validate_and_normalize(data: Variant, tile_count: int, out_objects: 
 			if is_equal_approx(disty, 0.0) and is_equal_approx(distx, 0.0):
 				problems.append("%s: tracker must move — provide 'disty' (vertical) and/or 'distx' (horizontal, positive = right / negative = left)" % label)
 				continue
-			# actionpos (required; pixels scrolled before rising)
+			# actionpos (required; screen Y coordinate the sprite top must
+			# reach before the move starts)
 			if not entry.has("actionpos"):
 				problems.append("%s: tracker missing 'actionpos'" % label)
 				continue

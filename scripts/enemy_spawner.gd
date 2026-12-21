@@ -48,6 +48,9 @@ func _ready() -> void:
 	_spawn_timer.timeout.connect(_on_spawn_timeout)
 	add_child(_spawn_timer)
 
+	# Sync local flag with GameBus in case Settings disabled it before we initialized
+	_enemy_spawning_enabled = GameBus.enemy_spawning_enabled
+
 	_prewarm_enemy1()
 
 	# Set starting object index and skip any position-driven entries
