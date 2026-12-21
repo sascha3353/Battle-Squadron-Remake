@@ -28,7 +28,8 @@
 - **`data/weapons.json`** - Weapon volley definitions (4 weapons × 6 grades; loaded by `weapon_library.gd`, fired by `weapon_firing.gd`). Grades carry an explicit `bullet_grade` (1–6, in-game numbering) that must match their array position. Validate with `godot --headless -s tests/validate_weapons.gd`.
 
 ## Worldmap Tiles
-- Source images in `worldmap/input/`, split into `worldmap/tile_00.png`–`tile_11.png` using `scripts/split_worldmap.py`.
+- Source images in `worldmap/input/`, split into `worldmap/tile_00.png`–`tile_21.png` using `scripts/split_worldmap.py`.
+- `worldmap/stars.png` is currently unreferenced — reserved as future "entry" artwork to show before `tile_00` (pre-map intro). Do not delete.
 - `worldmap/input/` is `.gdignore`'d (invisible to the editor) — it is only read by the Python splitter; the game loads tiles from `res://worldmap/`.
 
 ## Ignored Folders
@@ -125,7 +126,7 @@ Autoloads: `ScreenBounds`, `ObjectPool`, `GameBus`, `BulletConfig`, `HitFlashHel
 - Sprite sheets + frame sizes are constants in `BulletConfig` (`ORANGE_SHEET`, `ORANGE_BIG_SHEET`, `ORANGE_ORB_SHEET`, `RED_SHEET`, `BLUE_SHEET`, `BLUE_BIG_SHEET`, `GREEN_MID/LEFT/RIGHT/BIG/BIGGER_SHEET` + matching `*_FRAME`); each sheet is a 3-frame strip (normal → dark → light) cycled via `region_x_cycle`
 
 ## Worldmap System
-- 12 tiles (`tile_00.png`–`tile_11.png`), vertically scrolling at 200 px/s (adjustable with +/- keys, step 100, min 0)
+- 22 tiles (`tile_00.png`–`tile_21.png`), vertically scrolling at 200 px/s (adjustable with +/- keys, step 100, min 0)
 - Bounded tile cache: at most 3 decoded tiles resident, threaded loads, max 1 tile load per frame; two sprites (A/B) leapfrog for the seamless scroll
 - Objects placed via `data/positions.json` — all entries live in a top-level `objects` array; each entry has `tile`, `sprite` (`turret`/`shed`/`sphere`/`garage0`–`garage5`/`tracker`/`tracker2`), `x`, `y` + optional metadata
 - Initial worldmap offset is read from `start_offset` in `data/positions.json`

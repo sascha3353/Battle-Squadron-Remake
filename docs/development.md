@@ -32,7 +32,7 @@
 
 ## Utilities
 
-- **`scripts/split_worldmap.py`**: utility Python script for splitting a large source worldmap image (in `worldmap/input/`) into the individual tile images (`worldmap/tile_00.png`–`tile_11.png`) consumed by the worldmap background system. Run with `python3 scripts/split_worldmap.py` (the source images are git-ignored and editor-ignored — kept on disk only).
+- **`scripts/split_worldmap.py`**: utility Python script for splitting a large source worldmap image (PNG or TIFF, default `worldmap/input/worldmap.tiff`) into the individual tile images (`worldmap/tile_00.png`–`tile_21.png`, 2800×2800 each) consumed by the worldmap background system. Run with `python3 scripts/split_worldmap.py` (the source images are git-ignored and editor-ignored — kept on disk only).
 - **Weapons validation** (`tests/validate_weapons.gd`): validates `data/weapons.json` structure (4 weapons × 6 grades, expected volley/shot counts). Run with `godot --headless -s tests/validate_weapons.gd`. Note: on this machine the Godot CLI aborts at shutdown with exit 134 (a known pre-existing environment crash) — the printed `[weapons] OK` / `[weapons] ERROR` lines are the source of truth.
 - **Debug scenes**: `enemy1_tilt.tscn` (SubViewport tilt tester) is runnable standalone in the editor — select it and press F6. Not part of gameplay.
 - **Spawnlist validation** (`tests/validate_spawnlist.gd`): validates `data/spawnlist.json` (types, counts, delays, xpos, tile/ypos presence, `start_at` bounds). Same run/exit-code caveat as above.
